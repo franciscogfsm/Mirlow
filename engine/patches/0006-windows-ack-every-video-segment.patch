@@ -1,0 +1,22 @@
+--- a/lib/raop_rtp_mirror.c
++++ b/lib/raop_rtp_mirror.c
+@@ -262,6 +262,19 @@
+                 break;
+             }
+ 
++#ifdef _WIN32
++            /* Windows holds back its TCP acknowledgements (one per two segments, or after a
++             * timer), which can make the phone wait to send the last part of a frame.
++             * Acknowledge every segment instead, so a frame's last bytes leave at once. */
++            {
++                DWORD ack_every = 1, out_len = 0;
++                if (WSAIoctl(stream_fd, SIO_TCP_SET_ACK_FREQUENCY, &ack_every, sizeof(ack_every),
++                             NULL, 0, &out_len, NULL, NULL) != 0) {
++                    logger_log(raop_rtp_mirror->logger, LOGGER_WARNING,
++                               "raop_rtp_mirror could not set ack frequency %d", WSAGetLastError());
++                }
++            }
++#endif
+             int option = 1;
+             if (setsockopt(stream_fd, SOL_SOCKET, SO_KEEPALIVE, CAST &option, sizeof(option)) < 0) {
+                 int sock_err = SOCKET_GET_ERROR();

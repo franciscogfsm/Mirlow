@@ -12,6 +12,7 @@ Every setup runs the same engine binary (Mirlow's, which is UxPlay plus small
 patches), so only the settings differ between rows.
 
   python -I lab.py <config> [av:<config> ...]   (configs listed in CONFIGS)
+  LAB_AT=3640,100 python lab.py ...            (window on a second monitor)
 
   <config>     picture delay: 300 readings, median / P95 / P99
   av:<config>  lip sync: the phone plays a flash-and-beep video, the script
@@ -61,7 +62,11 @@ CONFIGS = {
     "mirlow-1.13": ["-fps", "60", "-s", SCREEN, "-h265"],
     # Mirlow 1.14: picture live, sound timed to its picture (patch 0005).
     "mirlow": ["-fps", "60", "-s", SCREEN, "-h265", "-vsync", "live", "-60"],
+    # The same, asking the phone for 120 frames a second.
+    "mirlow-120": ["-fps", "120", "-s", SCREEN, "-h265", "-vsync", "live", "-60"],
 }
+# "x,y": put the engine's window there, for example on a second monitor.
+AT = os.environ.get("LAB_AT")
 BITS, CHECK = 24, 4
 SAMPLES = int(os.environ.get("LAB_SAMPLES", "400"))
 
@@ -186,6 +191,15 @@ def window_of(pid):
 
     user32.EnumWindows(EnumProc(cb), 0)
     return max(found)[1:] if found else (None, None)
+
+
+def on_top(hwnd, rect):
+    """Keep the picture on top (the screenshot reads the screen, not the window), at LAB_AT if set."""
+    x, y = map(int, AT.split(",")) if AT else rect[:2]
+    user32.SetWindowPos(hwnd, ctypes.c_void_p(-1), x, y, 0, 0, 0x0001 | 0x0010 | (0x0002 if rect[:2] == (x, y) else 0))
+    r = wt.RECT()
+    user32.GetWindowRect(hwnd, ctypes.byref(r))
+    return r.left, r.top, r.right, r.bottom
 
 
 def classify(rows):
@@ -328,7 +342,7 @@ def measure_av(name, seconds=40):
             if not rect:
                 time.sleep(0.2)
                 continue
-            user32.SetWindowPos(hwnd, ctypes.c_void_p(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
+            rect = on_top(hwnd, rect)
             cx, cy = (rect[0] + rect[2]) // 2, (rect[1] + rect[3]) // 2
             # A burst of fast pixel reads between window checks.
             for _ in range(40):
@@ -381,7 +395,7 @@ def measure(name):
                 time.sleep(0.2)
                 continue
             # Keep the picture on top: the screenshot reads the screen, not the window.
-            user32.SetWindowPos(hwnd, ctypes.c_void_p(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
+            rect = on_top(hwnd, rect)
             t = now_ms()
             img = ImageGrab.grab(bbox=rect, all_screens=True)
             v = decode(img)
