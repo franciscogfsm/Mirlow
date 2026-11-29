@@ -215,6 +215,10 @@ export const en = {
         ask: "What should it do next? Every idea is read, and the most‑voted ones are built first.",
         changes: "See what's new",
         close: "Got it",
+        trip: "From your phone's screen to your PC's",
+        before: "Before",
+        now: "Now",
+        faster: "{times}× faster",
       },
       love: {
         title: "Enjoying Mirlow?",
@@ -235,8 +239,8 @@ export const en = {
         milestone: "1,000",
         unit: "downloads",
         body: [
-          "Mirlow has been downloaded more than 1,000 times. I'm a student and I make it in my free time, so seeing that number still feels unreal. Thank you, really.",
-          "Until now nobody has told me what they think of it, and I'd love to know. What you like, what bugs you, what you use it for, or just hi. It comes straight to me, and I read every message.",
+          "Mirlow has passed 1,000 downloads. I'm a student and I make it in my free time, so that still feels unreal. Thank you, really.",
+          "If Mirlow has been useful, sending it to a friend would make my day. And I'd love to hear from you: what you like, what bugs you, or just hi. I read every message.",
         ],
         placeholder: "What do you like? What's missing? Or just say hi :)",
         email: "Your email, if you'd like a reply (optional)",
@@ -245,7 +249,8 @@ export const en = {
         sent: "Got it, thank you! Hearing from you means a lot.",
         failed: "That didn't send. Check your internet and try again, or email me at {email}.",
         coffee: "Buy me a coffee",
-        later: "Close",
+        starters: ["I love it", "Something's not working", "I have an idea"],
+        share: "Copy link to share",
         label: "Tell me what you think",
         description: "Feedback, ideas, or just hello. It comes straight to me.",
         write: "Write",
@@ -272,7 +277,7 @@ export const en = {
       control: {
         label: "Mouse and keyboard",
         description:
-          "Work your phone from this PC. It connects over Bluetooth, like a wireless keyboard. The picture is shown live for the least delay, so videos may play with their sound slightly out of step.",
+          "Work your phone from this PC. It connects over Bluetooth, like a wireless keyboard. The picture and sound stay live, so the phone answers your mouse straight away.",
         checking: "Checking this PC's Bluetooth…",
         supported: "Works on this PC.",
         starting: "Starting Bluetooth…",

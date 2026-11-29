@@ -26,25 +26,15 @@ const MAX_FAILURES: usize = 4;
 const FAILURE_WINDOW: Duration = Duration::from_secs(60);
 const LOG_LINES: usize = 300;
 
-/// Where the sound goes while the phone is worked from here, and the picture
-/// is shown the moment it arrives (`-vsync no`). The sound is then played as
-/// it arrives too, which on its own lets it fall behind: Windows' audio
-/// output holds 200 ms by default, and since the phone's clock and the sound
-/// card's never run at quite the same rate, sound piles up in front of it,
-/// later and later, up to a second. So the output holds 60 ms, and no more
-/// than 100 ms may wait in front of it: past that, the oldest is let go,
-/// a few milliseconds every few minutes, and the sound stays with the picture.
+/// How much earlier than its picture the sound is started in live mode, in
+/// milliseconds, to make up for the time the sound card takes to play it.
+/// Measured on Windows: -60 lands the beep of a test video about 15 ms after
+/// its flash. Not measured on Linux, so nothing is taken off there: a little
+/// late is the direction people notice least.
 #[cfg(not(target_os = "linux"))]
-const LIVE_AUDIO: &str = concat!(
-    "queue max-size-time=100000000 max-size-buffers=0 max-size-bytes=0 leaky=downstream",
-    " ! wasapi2sink low-latency=true buffer-time=60000 latency-time=10000",
-);
-/// The same through PulseAudio (or PipeWire, which answers for it).
+const SOUND_LEAD: &str = "-60";
 #[cfg(target_os = "linux")]
-const LIVE_AUDIO: &str = concat!(
-    "queue max-size-time=100000000 max-size-buffers=0 max-size-bytes=0 leaky=downstream",
-    " ! pulsesink buffer-time=60000 latency-time=10000",
-);
+const SOUND_LEAD: &str = "0";
 
 /// Where the engine shows the picture. On Windows, Direct3D in the engine's
 /// own window, which `video` then places inside ours, with no Alt+Enter
@@ -581,15 +571,17 @@ impl Supervisor {
         }
         if !settings.sound {
             command.args(["-as", "0"]);
-        } else if settings.control {
-            command.args(["-as", LIVE_AUDIO]);
         }
-        if settings.control {
-            // Each frame as soon as it is decoded, rather than held back to
-            // line up with the sound: the phone's pointer then answers the
-            // mouse sooner. The sound is played as it arrives too, kept from
-            // falling behind by `LIVE_AUDIO`.
-            command.args(["-vsync", "no"]);
+        // Live (engine patch 0005): each frame is shown as soon as it is
+        // decoded, and the sound, which the phone sends about 180 ms ahead
+        // of its picture, waits to play with the frame of the same moment.
+        // Measured phone to PC with an iPhone 16 Pro Max: 27 ms, against
+        // 227 ms with the picture held back for the sound (and 254 ms for
+        // UxPlay as it comes), with the sound still in step. Software
+        // decoding may not keep up with a live picture, so it stays held,
+        // unless the phone is worked from here and the pointer must answer.
+        if settings.control || !software {
+            command.args(["-vsync", "live", SOUND_LEAD]);
         }
 
         // On Windows the engine must find only the libraries and plugins
@@ -976,8 +968,18 @@ fn requested_resolution() -> String {
     let (width, height) = (1920, 1080);
     // A screen turned on its side still wants a landscape request.
     let (width, height) = (width.max(height), width.min(height));
-    format!("{}x{}", width.clamp(1920, 3840), height.clamp(1080, 2160))
+    format!("{}x{}", width.clamp(1920, 3840), height.clamp(MIN_HEIGHT, 2160))
 }
+
+/// Asking for even one line over 1080 makes an iPhone send H.265 instead of
+/// H.264, and its picture arrives about 100 ms sooner: 31 ms against 137 ms,
+/// measured live on a 1080p request. Windows decodes H.265 with the GPU (and
+/// falls back to software if it cannot); on Linux the system's GStreamer may
+/// have no H.265 decoder, so it keeps 1080.
+#[cfg(windows)]
+const MIN_HEIGHT: i32 = 1088;
+#[cfg(not(windows))]
+const MIN_HEIGHT: i32 = 1080;
 
 /// The engine's program, in the folder [`locate`] gives.
 pub fn program(engine_dir: &Path) -> PathBuf {

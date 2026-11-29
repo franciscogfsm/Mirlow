@@ -5,5 +5,5 @@
 // together with the installer this was generated from.
 export const release = {
   version: "1.13.0",
-  sha256: "027778fc28e1973d4db0c31a0e0f370b6b88e32657c6272465b9a63870ed8fbd",
+  sha256: "79cd30919bff9a1565c6f0de4659cab4248ec609025be0bd2cc84462e4656c54",
 } as const;

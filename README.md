@@ -23,6 +23,29 @@ No app on the phone, no account, no cable.
 
 <img src="apps/web/public/og.png" width="820" alt="Mirror your phone to Windows. For free.">
 
+<br>
+<br>
+
+# 28 ms
+
+**from your iPhone's screen to your PC's.**<br>
+89% less delay than UxPlay, with the sound landing within 10 ms of the picture.
+
+<br>
+
+| **28 ms** | **9× faster** | **9 ms** |
+| :---: | :---: | :---: |
+| phone to PC | than UxPlay's default | between sound and picture |
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/speed-dark.svg">
+  <img src="docs/speed-light.svg" width="820" alt="Delay from iPhone screen to PC screen: UxPlay with default settings 254 ms, Mirlow 1.13 227 ms, Mirlow 1.14 28 ms.">
+</picture>
+
+<sub>Measured on an iPhone 16 Pro Max and a Windows 11 PC on the same Wi‑Fi. [How we measured](#how-we-measured)</sub>
+
 </div>
 
 ## How it works
@@ -33,11 +56,48 @@ No app on the phone, no account, no cable.
 
 ## What you get
 
+- **Almost no delay.** What you do on your phone is on your PC 28 ms later, fast enough to type and play on.
 - **Wireless mirroring.** Uses the screen mirroring built into your iPhone, iPad, Mac or Android phone. No app, no cable.
-- **Sound included.** Hear your phone's audio through your PC speakers, in step with the picture.
+- **Sound in step.** Hear your phone's audio through your PC speakers, within 10 ms of the picture.
 - **Full screen.** One key takes your phone edge to edge. Portrait and landscape both fit.
 - **Private by design.** Everything stays on your own network. No servers, no account, no tracking.
 - **Free, for real.** No trial, no watermark, no subscription. The code is here for anyone to read.
+
+## How it got 9× faster
+
+Mirlow receives AirPlay with [UxPlay](https://github.com/FDH2/UxPlay), and the speed comes from changing where it waits.
+
+**The picture stopped waiting for the sound.** By default, UxPlay holds every frame back so it can be shown together with its sound. That keeps lips and voices together, and it is most of the delay you feel. Mirlow shows each frame the moment the graphics card has decoded it.
+
+**The sound waits instead.** We logged every packet an iPhone sends and found that the sound arrives about 180 ms ahead of the picture it belongs to, steadily, minute after minute. So Mirlow keeps that sound and plays each piece when the frame with the same timestamp reaches the screen. The picture never waits, and the sound has a head start that soaks up Wi‑Fi hiccups. The result is sound 9 ms behind the picture, closer than the 61 ms we measured with UxPlay's own synchronisation on the same setup. The change is a small patch to the engine: [`engine/patches/0005-live-picture-timed-sound.patch`](engine/patches/0005-live-picture-timed-sound.patch).
+
+**H.265 on every screen.** An iPhone only sends H.265 video when the receiver asks for a picture taller than 1080 lines, and below that it sends H.264, which reached the PC about 100 ms later in our tests. On a Full HD screen Mirlow asks for 1088 lines, which is enough to get H.265.
+
+And the basics:
+
+- **60 frames per second.** UxPlay asks for 30 unless told otherwise.
+- **Decoded by your graphics card**, with Direct3D 11. On a PC where that fails, Mirlow switches by itself to a mode that works.
+- **Sharp in full screen.** Mirlow asks for a picture as tall as your screen.
+- **Android with almost no delay.** Over Wi‑Fi or a USB cable, Android phones go through [scrcpy](https://github.com/Genymobile/scrcpy).
+- **Small.** The app is built with Rust and Tauri rather than a bundled browser, so the installer is about 21 MB, engine included.
+
+## How we measured
+
+We measured the whole trip, from the iPhone's screen to the PC's screen, with no camera involved:
+
+1. The PC serves a web page that shows its own clock as a column of black and white bars, synchronised over the network to within a few milliseconds.
+2. The iPhone opens the page in Safari and mirrors it to the PC.
+3. A script reads the bars back off the PC's screen many times a second and compares the time they show with the real time. The difference is the delay. Each setup got 300 readings.
+
+For lip sync, the iPhone plays a video that flashes white and beeps once a second, and the script records the PC's screen and the engine's sound together to time each flash against its beep.
+
+| Setup | Phone to PC (median) | Sound vs picture |
+| --- | ---: | ---: |
+| UxPlay, default settings | 254 ms | same method as 1.13 |
+| Mirlow 1.13 | 227 ms | +61 ms |
+| **Mirlow 1.14** | **28 ms** | **+9 ms** |
+
+iPhone 16 Pro Max (iOS AirPlay 960), Windows 11 PC with a 3440×1440 screen, both on the same Wi‑Fi, all setups tested back to back on the same day. Your numbers will depend on your phone and your Wi‑Fi, but the gap between the setups should hold.
 
 ## Install
 
@@ -116,7 +176,7 @@ so other people can find it.
 | --- | --- | --- |
 | Desktop app | [`apps/desktop`](apps/desktop) | Tauri 2 (Rust) and React. The window, the notification-area icon, settings and diagnostics. |
 | Engine integration | [`apps/desktop/src-tauri/src`](apps/desktop/src-tauri/src) | Runs and supervises the AirPlay engine, receives Android phones through the Miracast receiver built into Windows, and places the picture inside the app. |
-| AirPlay engine | [`engine`](engine) | [UxPlay](https://github.com/FDH2/UxPlay) at a pinned commit, plus two small [patches](engine/patches). Mirlow does not reimplement the protocol. |
+| AirPlay engine | [`engine`](engine) | [UxPlay](https://github.com/FDH2/UxPlay) at a pinned commit, plus a few small [patches](engine/patches), including the live timing above. Mirlow does not reimplement the protocol. |
 | Website | [`apps/web`](apps/web) | Next.js, exported as static files. English and European Portuguese. |
 | Design system | [`packages/ui`](packages/ui) | Colour tokens, the logo, and the glass material used by both the app and the site. |
 | Translations | [`packages/i18n`](packages/i18n) | One set of strings for the app and the site. |

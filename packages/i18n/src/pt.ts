@@ -220,6 +220,10 @@ export const pt: Dictionary = {
         ask: "O que deve fazer a seguir? Todas as ideias são lidas, e as mais votadas são feitas primeiro.",
         changes: "Ver as novidades",
         close: "Entendido",
+        trip: "Do ecrã do telemóvel ao do PC",
+        before: "Antes",
+        now: "Agora",
+        faster: "{times}× mais rápido",
       },
       love: {
         title: "Está a gostar do Mirlow?",
@@ -240,8 +244,8 @@ export const pt: Dictionary = {
         milestone: "1000",
         unit: "transferências",
         body: [
-          "O Mirlow já foi descarregado mais de 1000 vezes. Sou estudante e faço‑o nos meus tempos livres, por isso ver este número ainda me parece irreal. Obrigado, a sério.",
-          "Até hoje ninguém me disse o que acha dele, e eu adorava saber. Do que gosta, o que o irrita, para que o usa, ou só um olá. A mensagem vem direta para mim e leio todas.",
+          "O Mirlow passou as 1000 transferências. Sou estudante e faço‑o nos tempos livres, por isso ainda me parece irreal. Obrigado, a sério.",
+          "Se o Mirlow lhe tem sido útil, mandá‑lo a um amigo fazia‑me o dia. E adorava saber o que acha: do que gosta, o que o irrita, ou só um olá. Leio todas as mensagens.",
         ],
         placeholder: "Do que gosta? O que falta? Ou só diga olá :)",
         email: "O seu email, se quiser resposta (opcional)",
@@ -250,7 +254,8 @@ export const pt: Dictionary = {
         sent: "Recebi, obrigado! Saber de si significa muito.",
         failed: "Não foi possível enviar. Verifique a internet e tente outra vez, ou escreva‑me para {email}.",
         coffee: "Pagar‑me um café",
-        later: "Fechar",
+        starters: ["Adoro", "Algo não funciona", "Tenho uma ideia"],
+        share: "Copiar link para partilhar",
         label: "Diga‑me o que acha",
         description: "Opiniões, ideias, ou só um olá. Vem direto para mim.",
         write: "Escrever",
@@ -278,7 +283,7 @@ export const pt: Dictionary = {
       control: {
         label: "Rato e teclado",
         description:
-          "Use o telemóvel a partir deste PC. Liga-se por Bluetooth, como um teclado sem fios. A imagem é mostrada em direto para o menor atraso possível, por isso os vídeos podem ficar com o som ligeiramente dessincronizado.",
+          "Use o telemóvel a partir deste PC. Liga-se por Bluetooth, como um teclado sem fios. A imagem e o som ficam em direto, por isso o telemóvel responde ao rato de imediato.",
         checking: "A verificar o Bluetooth deste PC…",
         supported: "Funciona neste PC.",
         starting: "A iniciar o Bluetooth…",

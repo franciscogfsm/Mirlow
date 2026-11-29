@@ -1,0 +1,87 @@
+diff --git a/uxplay.cpp b/uxplay.cpp
+index c44d33f..24a33f7 100644
+--- a/uxplay.cpp
++++ b/uxplay.cpp
+@@ -104,6 +104,11 @@ static bool audio_sync = false;
+ static bool video_sync = true;
+ static int64_t audio_delay_alac = 0;
+ static int64_t audio_delay_aac = 0;
++/* -vsync live: video shown on arrival, AAC audio timed to land with it */
++static bool live_sync = false;
++static bool aac_sync = true;
++static int64_t video_arrival = 0;   /* smoothed (local arrival - remote timestamp) of video, nsecs */
++static uint64_t video_seen = 0;     /* local time the last video frame arrived */
+ static bool relaunch_video = false;
+ static bool reset_loop = false;
+ static unsigned int open_connections= 0;
+@@ -1105,6 +1110,8 @@ static void print_info (char *name) {
+     printf("-vsync [x]Mirror mode: sync audio to video using timestamps (default)\n");
+     printf("          x is optional audio delay: millisecs, decimal, can be neg.\n");
+     printf("-vsync no Switch off audio/(server)video timestamp synchronization \n");
++    printf("-vsync live [x] Show video as it arrives; time audio to match it\n");
++    printf("          x is optional audio delay: millisecs, decimal, can be neg.\n");
+     printf("-async [x]Audio-Only mode: sync audio to client video (default: no)\n");
+     printf("-async no Switch off audio/(client)video timestamp synchronization\n");
+     printf("-db l[:h] Set minimum volume attenuation to l dB (decibels, negative);\n");
+@@ -1705,6 +1712,12 @@ static void parse_arguments (int argc, char *argv[]) {
+                     i++;
+                     continue;
+                 }
++                if (strcmp(argv[i+1], "live") == 0) {
++                    video_sync = false;
++                    live_sync = true;
++                    i++;
++                    if (i == argc - 1) continue;
++                }
+                 char *end;
+                 int n = (int) (strtof(argv[i + 1], &end) * 1000);
+                 if (*end == '\0') {
+@@ -2768,7 +2781,18 @@ extern "C" void audio_process (void *cls, raop_ntp_t *ntp, audio_decode_struct *
+             uint64_t local_time = (data->ntp_time_local ? data->ntp_time_local : get_local_time());
+             remote_clock_offset = local_time - data->ntp_time_remote;
+         }
++        uint64_t remote_ts = data->ntp_time_remote;
+         data->ntp_time_remote = data->ntp_time_remote + remote_clock_offset;
++        if (live_sync && (data->ct == 4 || data->ct == 8)) {
++            /* Play each sound when the picture with the same timestamp is shown:
++             * the phone sends sound ~180 ms ahead of its picture, so it waits here
++             * instead of the picture waiting for it. With no picture for 5 s (none yet,
++             * or sound without mirroring), the timing is stale: play now. */
++            uint64_t now = get_local_time();
++            bool fresh = video_arrival && now - video_seen < 5 * (uint64_t) SECOND_IN_NSECS;
++            data->ntp_time_remote = fresh ? (uint64_t) ((int64_t) remote_ts + video_arrival)
++                                          : now + 30 * 1000000ULL;
++        }
+         switch (data->ct) {
+         case 2:
+             /* for progress monitor (ALAC audio only) */
+@@ -2803,6 +2827,18 @@ extern "C" void video_process (void *cls, raop_ntp_t *ntp, video_decode_struct *
+             uint64_t local_time = (data->ntp_time_local ? data->ntp_time_local : get_local_time());
+             remote_clock_offset = local_time - data->ntp_time_remote;
+         }
++        if (live_sync) {
++            /* Track when pictures arrive against their timestamps (steady to a few ms).
++             * A jump of over 50 ms (a new connection, a clock correction) restarts it. */
++            video_seen = get_local_time();
++            int64_t arrival = (int64_t) video_seen - (int64_t) data->ntp_time_remote;
++            int64_t diff = arrival - video_arrival;
++            if (!video_arrival || diff > 50000000 || diff < -50000000) {
++                video_arrival = arrival;
++            } else {
++                video_arrival += diff / 32;
++            }
++        }
+         int count = 0;
+         uint64_t pts_mismatch = 0;
+         do {
+@@ -3658,7 +3694,9 @@ int main (int argc, char *argv[]) {
+     logger_set_level(render_logger, log_level);
+ 
+     if (use_audio) {
+-        audio_renderer_init(render_logger, audiosink.c_str(), &audio_sync, &video_sync, audio_rtp_pipeline.c_str());
++        /* AAC (mirror) audio keeps its timestamps in live mode: that is what times it */
++        aac_sync = video_sync || live_sync;
++        audio_renderer_init(render_logger, audiosink.c_str(), &audio_sync, &aac_sync, audio_rtp_pipeline.c_str());
+     } else {
+         LOGI("audio_disabled");
+     }

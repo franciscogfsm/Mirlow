@@ -5,7 +5,7 @@ import { currentMonitor, getCurrentWindow } from "@tauri-apps/api/window";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FeedbackSheets, SupportSheet } from "./components/FeedbackSheets";
+import { FeedbackSheets, SupportSheet, thanksAtLaunch } from "./components/FeedbackSheets";
 import { HelpSheet } from "./components/HelpSheet";
 import { SettingsSheet } from "./components/SettingsSheet";
 import { TitleBar } from "./components/TitleBar";
@@ -150,7 +150,7 @@ function Shell({
   const appWindow = getCurrentWindow();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [supportOpen, setSupportOpen] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(thanksAtLaunch);
   const [fullscreen, setFullscreen] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   // The small window that stays on top of everything.
@@ -511,8 +511,8 @@ function Shell({
         }}
       />
       <HelpSheet open={helpOpen} onOpenChange={setHelpOpen} state={diagnostics} />
-      <WelcomeSheet />
-      <FeedbackSheets mirroring={mirroring} onSupport={() => setSupportOpen(true)} />
+      {!thanksAtLaunch() && <WelcomeSheet />}
+      <FeedbackSheets mirroring={mirroring} thanksOpen={supportOpen} />
       <SupportSheet open={supportOpen} onOpenChange={setSupportOpen} />
     </div>
   );

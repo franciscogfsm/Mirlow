@@ -10,6 +10,7 @@
  * phase: starting | ready | connecting | mirroring | paused | audio | recovering | error
  * (With `mirroring` the stage stays empty: the picture is a native window
  * that only exists inside the real app.)
+ * &version=1.14.0 makes the app that version, to see its what's-new note.
  * With `paused`: &locked=1 for a locked phone, &sound=1 for sound still playing,
  * &orientation=landscape for a sideways picture.
  */
@@ -151,7 +152,7 @@ mockIPC((command, payload) => {
     case "capture_screenshot":
       return "C:\\Users\\Ana\\Pictures\\Mirlow\\Mirlow 2026-11-09 16.40.12.png";
     case "plugin:app|version":
-      return "0.1.0";
+      return params.get("version") ?? "0.1.0";
     case "plugin:window|is_fullscreen":
     case "plugin:window|is_maximized":
       return false;

@@ -1,9 +1,15 @@
 {
-  "version": "1.13",
+  "version": "1.14",
+  "speed": {
+    "before": 227,
+    "after": 28
+  },
   "en": [
-    "Mirlow passed 1,000 downloads. Thank you! You can now write to me straight from the app: Settings, Tell me what you think."
+    "Mirlow is now 8 times faster. What's on your iPhone reaches your PC in about 30 milliseconds, down from over 200, and the sound still matches the picture.",
+    "Full HD screens get a newer video format from the iPhone, which arrives sooner."
   ],
   "pt": [
-    "O Mirlow passou as 1000 transferências. Obrigado! Agora pode escrever‑me diretamente da app: Definições, Diga‑me o que acha."
+    "O Mirlow está agora 8 vezes mais rápido. O que está no iPhone chega ao PC em cerca de 30 milissegundos, em vez de mais de 200, e o som continua certo com a imagem.",
+    "Os ecrãs Full HD recebem do iPhone um formato de vídeo mais recente, que chega mais depressa."
   ]
 }
