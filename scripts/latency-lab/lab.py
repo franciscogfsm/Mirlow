@@ -328,7 +328,7 @@ def measure_av(name, seconds=40):
             if not rect:
                 time.sleep(0.2)
                 continue
-            user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
+            user32.SetWindowPos(hwnd, ctypes.c_void_p(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
             cx, cy = (rect[0] + rect[2]) // 2, (rect[1] + rect[3]) // 2
             # A burst of fast pixel reads between window checks.
             for _ in range(40):
@@ -381,7 +381,7 @@ def measure(name):
                 time.sleep(0.2)
                 continue
             # Keep the picture on top: the screenshot reads the screen, not the window.
-            user32.SetWindowPos(hwnd, -1, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
+            user32.SetWindowPos(hwnd, ctypes.c_void_p(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)
             t = now_ms()
             img = ImageGrab.grab(bbox=rect, all_screens=True)
             v = decode(img)
