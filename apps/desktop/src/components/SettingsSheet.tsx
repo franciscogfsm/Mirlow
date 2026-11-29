@@ -1,7 +1,7 @@
 import { links, localeNames, locales } from "@mirlow/i18n";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { Check, ChevronRight, Coffee } from "lucide-react";
+import { Check, ChevronRight, MessageCircle } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   api,
@@ -384,8 +384,8 @@ export function SettingsSheet({
 
       <Row label={t.feedback.support.label} description={t.feedback.support.description}>
         <GlassButton className="shrink-0" onClick={onSupport}>
-          <Coffee size={15} aria-hidden="true" />
-          {t.feedback.support.coffee}
+          <MessageCircle size={15} aria-hidden="true" />
+          {t.feedback.support.write}
         </GlassButton>
       </Row>
 

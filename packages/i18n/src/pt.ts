@@ -236,17 +236,24 @@ export const pt: Dictionary = {
       },
       support: {
         title: "Obrigado",
-        eyebrow: "A caminho das",
+        eyebrow: "Acabámos de passar as",
         milestone: "1000",
         unit: "transferências",
         body: [
-          "Sou estudante e faço o Mirlow nos meus tempos livres. Vê‑lo a caminho das 1000 transferências ainda me parece irreal, e você é parte da razão.",
-          "O Mirlow é gratuito, sem anúncios e sem nada bloqueado. Se lhe tem sido útil e lhe apetecer, pode pagar‑me um café. Se não, só de o usar já significa muito.",
+          "O Mirlow já foi descarregado mais de 1000 vezes. Sou estudante e faço‑o nos meus tempos livres, por isso ver este número ainda me parece irreal. Obrigado, a sério.",
+          "Até hoje ninguém me disse o que acha dele, e eu adorava saber. Do que gosta, o que o irrita, para que o usa, ou só um olá. A mensagem vem direta para mim e leio todas.",
         ],
+        placeholder: "Do que gosta? O que falta? Ou só diga olá :)",
+        email: "O seu email, se quiser resposta (opcional)",
+        send: "Enviar",
+        sending: "A enviar…",
+        sent: "Recebi, obrigado! Saber de si significa muito.",
+        failed: "Não foi possível enviar. Verifique a internet e tente outra vez, ou escreva‑me para {email}.",
         coffee: "Pagar‑me um café",
-        later: "Talvez mais tarde",
-        label: "Apoiar o Mirlow",
-        description: "Totalmente opcional, sempre apreciado.",
+        later: "Fechar",
+        label: "Diga‑me o que acha",
+        description: "Opiniões, ideias, ou só um olá. Vem direto para mim.",
+        write: "Escrever",
       },
     },
     settings: {
@@ -620,7 +627,7 @@ export const pt: Dictionary = {
     },
     privacy: {
       title: "Privacidade",
-      updated: "Última atualização: outubro de 2026",
+      updated: "Última atualização: novembro de 2026",
       intro: "Em resumo: o Mirlow não recolhe nada sobre si.",
       sections: [
         {
@@ -630,6 +637,10 @@ export const pt: Dictionary = {
         {
           title: "Atualizações",
           body: "Enquanto está aberto, o Mirlow pergunta ao GitHub, onde as versões são publicadas, se existe uma versão mais recente: pouco depois de abrir e depois de poucas em poucas horas. O pedido não diz nada sobre si nem sobre o seu PC além do que qualquer ligação revela, como o seu endereço IP, que o GitHub pode registar de acordo com a sua própria política de privacidade. Quando sai uma versão mais recente, o Mirlow transfere-a e instala-a de imediato, e só se tiver a nossa assinatura.",
+        },
+        {
+          title: "Mensagens que me envia",
+          body: "A aplicação tem uma caixa onde me pode escrever. Só quando carrega em Enviar, a mensagem passa pelo FormSubmit, um serviço que a entrega no meu email, com a versão e o idioma da aplicação. O seu email só vai junto se o escreveu, para eu poder responder. Não é enviado mais nada.",
         },
         {
           title: "O que fica no seu PC",

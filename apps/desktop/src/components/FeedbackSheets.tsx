@@ -1,7 +1,7 @@
 import { links, news } from "@mirlow/i18n";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { Coffee } from "lucide-react";
+import { Coffee, Send } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../lib/i18n";
@@ -12,7 +12,14 @@ import { WELCOME_KEY } from "./WelcomeSheet";
 const VERSION_KEY = "mirlow.lastVersion";
 const SESSIONS_KEY = "mirlow.sessions";
 const ASKED_KEY = "mirlow.askedLove";
-const SUPPORT_KEY = "mirlow.supportSeen";
+// A new key, so people who saw "on the way to 1,000" get the thank-you once more.
+const SUPPORT_KEY = "mirlow.thanks1000Seen";
+/**
+ * FormSubmit turns a message typed in the app into an email to this address.
+ * It delivers once the address has been activated from the first email
+ * FormSubmit sends. (Gmail, because the university's server never got it.)
+ */
+const FEEDBACK_URL = "https://formsubmit.co/ajax/martinsfrancisco2005@gmail.com";
 /** Sessions before asking whether Mirlow is any good: enough to have an opinion. */
 const SESSIONS_BEFORE_ASKING = 4;
 /** Never mention a coffee to someone who has only just tried it. */
@@ -158,14 +165,87 @@ function LoveSheet({ mirroring, onSupport }: { mirroring: boolean; onSupport: ()
   );
 }
 
+const BURSTS = [
+  { x: 18, y: 42, delay: 0.55 },
+  { x: 82, y: 34, delay: 0.85 },
+  { x: 50, y: 10, delay: 1.2 },
+];
+const SPARKS = 14;
+
+/** A few quiet bursts of dots behind the number, once each time the sheet opens. */
+function Fireworks() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      {BURSTS.map((burst, b) =>
+        Array.from({ length: SPARKS }, (_, i) => {
+          const angle = (i / SPARKS) * Math.PI * 2 + b;
+          const reach = 30 + (i % 3) * 9;
+          return (
+            <motion.span
+              key={`${b}-${i}`}
+              className="absolute size-[3px] rounded-full bg-ink"
+              style={{ left: `${burst.x}%`, top: `${burst.y}%` }}
+              initial={{ x: 0, y: 0, opacity: 0, scale: 1 }}
+              // A little drop at the end, like gravity.
+              animate={{
+                x: Math.cos(angle) * reach,
+                y: Math.sin(angle) * reach + 12,
+                opacity: [0, 0.9, 0],
+                scale: [1.4, 1, 0.3],
+              }}
+              transition={{ delay: burst.delay, duration: 1.6, ease: [0.16, 1, 0.3, 1] }}
+            />
+          );
+        }),
+      )}
+    </div>
+  );
+}
+
 /**
  * The milestone and a note from the maker. Comes up by itself once, after a
  * mirroring session, and stays reachable from Settings.
  */
 export function SupportSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { t } = useI18n();
+  const { t, format, locale } = useI18n();
   const s = t.feedback.support;
   const still = useReducedMotion();
+  const [message, setMessage] = useState("");
+  const [email, setEmail] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  const send = async () => {
+    if (sending || !message.trim()) return;
+    setSending(true);
+    setFailed(false);
+    try {
+      const version = await getVersion().catch(() => "?");
+      const response = await fetch(FEEDBACK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          _subject: `Mirlow ${version}: a message from someone using it`,
+          _template: "box",
+          message: message.trim(),
+          // Becomes the reply-to, so answering the email answers them.
+          ...(email.trim() && { email: email.trim() }),
+          version,
+          language: locale,
+        }),
+      });
+      // FormSubmit answers "true" as a string.
+      const result = (await response.json()) as { success?: string | boolean };
+      if (String(result.success) !== "true") throw new Error("not sent");
+      setSent(true);
+    } catch {
+      // The text stays in the box, so nothing they wrote is lost.
+      setFailed(true);
+    } finally {
+      setSending(false);
+    }
+  };
 
   useEffect(() => {
     if (open) write(SUPPORT_KEY, "1");
@@ -173,7 +253,8 @@ export function SupportSheet({ open, onOpenChange }: { open: boolean; onOpenChan
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={s.title} closeLabel={t.settings.close}>
-      <div className="py-7 text-center">
+      <div className="relative py-7 text-center">
+        {!still && <Fireworks />}
         <p className="text-[12.5px] text-soft">{s.eyebrow}</p>
         <p className="mt-1 text-[68px] font-semibold leading-none tracking-[-0.05em] tabular-nums">
           <span className="sr-only">{s.milestone}</span>
@@ -199,12 +280,60 @@ export function SupportSheet({ open, onOpenChange }: { open: boolean; onOpenChan
         ))}
         <p className="text-ink">{t.welcome.signature}</p>
       </div>
-      <div className="mt-6 flex flex-wrap gap-2">
-        <GlassButton tone="accent" onClick={() => void openUrl(links.coffee)}>
-          <Coffee size={15} aria-hidden="true" />
-          {s.coffee}
-        </GlassButton>
+      {sent ? (
+        <p className="mt-6 text-[14px] font-medium" role="status">
+          {s.sent}
+        </p>
+      ) : (
+        <form
+          className="mt-6 space-y-2.5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void send();
+          }}
+        >
+          <textarea
+            aria-label={s.placeholder}
+            value={message}
+            maxLength={4000}
+            rows={4}
+            placeholder={s.placeholder}
+            onChange={(event) => setMessage(event.target.value)}
+            className="block w-full resize-none rounded-xl border border-line-strong bg-raised/60 px-3.5 py-2.5 text-[14px] leading-relaxed outline-none transition-colors placeholder:text-faint focus:border-accent"
+          />
+          <input
+            type="email"
+            aria-label={s.email}
+            value={email}
+            maxLength={200}
+            autoComplete="email"
+            placeholder={s.email}
+            onChange={(event) => setEmail(event.target.value)}
+            className="h-10 w-full rounded-xl border border-line-strong bg-raised/60 px-3.5 text-[14px] outline-none transition-colors placeholder:text-faint focus:border-accent"
+          />
+          {failed && (
+            <p className="text-[12.5px] text-warn" role="alert">
+              {format(s.failed, { email: links.email })}
+            </p>
+          )}
+        </form>
+      )}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        {!sent && (
+          <GlassButton tone="accent" disabled={sending || !message.trim()} onClick={() => void send()}>
+            <Send size={15} aria-hidden="true" />
+            {sending ? s.sending : s.send}
+          </GlassButton>
+        )}
         <GlassButton onClick={() => onOpenChange(false)}>{s.later}</GlassButton>
+        <button
+          type="button"
+          onClick={() => void openUrl(links.coffee)}
+          className="ml-auto flex items-center gap-1.5 text-[12.5px] text-soft transition-colors hover:text-ink"
+        >
+          <Coffee size={13} aria-hidden="true" />
+          {s.coffee}
+        </button>
       </div>
     </Sheet>
   );

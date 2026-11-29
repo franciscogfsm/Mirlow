@@ -231,17 +231,24 @@ export const en = {
       },
       support: {
         title: "Thank you",
-        eyebrow: "On the way to",
+        eyebrow: "We just passed",
         milestone: "1,000",
         unit: "downloads",
         body: [
-          "I'm a student, and I build Mirlow in my free time. Watching it head towards 1,000 downloads still feels unreal, and you're part of the reason.",
-          "Mirlow is free, with no ads and nothing locked away. If it's been useful and you feel like it, you can buy me a coffee. If not, simply using it already means a lot.",
+          "Mirlow has been downloaded more than 1,000 times. I'm a student and I make it in my free time, so seeing that number still feels unreal. Thank you, really.",
+          "Until now nobody has told me what they think of it, and I'd love to know. What you like, what bugs you, what you use it for, or just hi. It comes straight to me, and I read every message.",
         ],
+        placeholder: "What do you like? What's missing? Or just say hi :)",
+        email: "Your email, if you'd like a reply (optional)",
+        send: "Send",
+        sending: "Sending…",
+        sent: "Got it, thank you! Hearing from you means a lot.",
+        failed: "That didn't send. Check your internet and try again, or email me at {email}.",
         coffee: "Buy me a coffee",
-        later: "Maybe later",
-        label: "Support Mirlow",
-        description: "Completely optional, always appreciated.",
+        later: "Close",
+        label: "Tell me what you think",
+        description: "Feedback, ideas, or just hello. It comes straight to me.",
+        write: "Write",
       },
     },
     settings: {
@@ -612,7 +619,7 @@ export const en = {
     },
     privacy: {
       title: "Privacy",
-      updated: "Last updated: October 2026",
+      updated: "Last updated: November 2026",
       intro: "The short version: Mirlow doesn't collect anything about you.",
       sections: [
         {
@@ -622,6 +629,10 @@ export const en = {
         {
           title: "Updates",
           body: "While it runs, Mirlow asks GitHub, where its releases are published, whether a newer version is out: shortly after it opens, then every few hours. The request says nothing about you or your PC beyond what any connection does, such as your IP address, which GitHub may log under its own privacy policy. When a newer version is out, Mirlow downloads and installs it straight away, and only if it carries our signature.",
+        },
+        {
+          title: "Messages you send me",
+          body: "The app has a box where you can write to me. Only when you press Send, your message goes through FormSubmit, a service that delivers it to my email, with the app's version and language. Your email address goes with it only if you typed it in, so I can reply. Nothing else is sent.",
         },
         {
           title: "What stays on your PC",

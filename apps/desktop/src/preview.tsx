@@ -178,8 +178,12 @@ createRoot(document.getElementById("root")!).render(
 const sheet = params.get("sheet");
 if (sheet) {
   window.setTimeout(() => {
-    if (sheet === "settings") {
+    if (sheet === "settings" || sheet === "support") {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: ",", ctrlKey: true }));
+      // The thank-you note opens from its row in the settings.
+      if (sheet === "support") {
+        window.setTimeout(() => document.querySelector<HTMLButtonElement>("button:has(.lucide-message-circle)")?.click(), 400);
+      }
     } else {
       document.querySelector<HTMLButtonElement>("button[data-help]")?.click();
     }
