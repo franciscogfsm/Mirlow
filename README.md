@@ -29,7 +29,8 @@ No app on the phone, no account, no cable.
 # 28 ms
 
 **from your iPhone's screen to your PC's.**<br>
-89% less delay than UxPlay, with the sound landing within 10 ms of the picture.
+89% less delay than UxPlay as it comes, with the sound landing within 10 ms of the picture.<br>
+UxPlay tuned by hand gets the same speed, but its sound plays 76 ms before the picture.
 
 <br>
 
@@ -91,13 +92,19 @@ We measured the whole trip, from the iPhone's screen to the PC's screen, with no
 
 For lip sync, the iPhone plays a video that flashes white and beeps once a second, and the script records the PC's screen and the engine's sound together to time each flash against its beep.
 
-| Setup | Phone to PC (median) | Sound vs picture |
-| --- | ---: | ---: |
-| UxPlay, default settings | 254 ms | same method as 1.13 |
-| Mirlow 1.13 | 227 ms | +61 ms |
-| **Mirlow 1.14** | **28 ms** | **+9 ms** |
+| Setup | Phone to PC, median | 80% of frames within | Sound vs picture |
+| --- | ---: | ---: | ---: |
+| UxPlay, default settings | 254 ms | | same method as 1.13 |
+| UxPlay tuned: `-vsync no -fps 60` | 137 ms | 124 to 151 ms | not measured |
+| UxPlay tuned, plus H.265 at screen size | 30 ms | 23 to 36 ms | sound 76 ms early |
+| Mirlow 1.13 | 227 ms | 218 to 236 ms | sound 61 ms late |
+| **Mirlow 1.14** | **28 ms** | **20 to 36 ms** | **sound 9 ms late** |
 
-iPhone 16 Pro Max (iOS AirPlay 960), Windows 11 PC with a 3440×1440 screen, both on the same Wi‑Fi, all setups tested back to back on the same day. Your numbers will depend on your phone and your Wi‑Fi, but the gap between the setups should hold.
+The tuned rows are the fastest settings we could find for UxPlay on its own. They show the picture as it arrives, as Mirlow does, but play the sound as it arrives too, and an iPhone sends the sound well ahead of its picture. Mirlow is the only setup here that is both fast and in sync.
+
+Every setup ran the same engine binary with different settings, so the settings are the only difference. iPhone 16 Pro Max (iOS AirPlay 960), Windows 11 PC with a 3440×1440 screen, both on the same Wi‑Fi, all tested on the same day. Your numbers will depend on your phone and your Wi‑Fi, but the gap between the setups should hold.
+
+**Try it yourself.** The script is in [`scripts/latency-lab`](scripts/latency-lab/lab.py). Run `python scripts/latency-lab/lab.py` on a Windows PC with Mirlow installed and follow what it prints. It measures picture delay (median, P95 and P99) and lip sync for each setup and saves every reading to `scripts/latency-lab/out/results.json`. The screen is read in software, so the monitor's own delay (the same for every setup) is not included.
 
 ## Install
 
