@@ -267,6 +267,12 @@ export const pt: Guides = {
     description:
       "Uma imagem preta ao projetar o ecrã tem duas causas habituais: a aplicação protege o vídeo, ou o PC não está a descodificar bem a imagem. Veja como distinguir.",
     lead: "Uma imagem preta durante a projeção quer dizer uma de duas coisas. Ou a aplicação no iPhone recusa ser projetada, e nenhum recetor consegue mudar isso, ou o PC está com dificuldade em descodificar o vídeo, e uma definição resolve. Distinguir as duas demora dez segundos.",
+    table: [
+      ["O que vê", "Causa provável", "O que fazer"],
+      ["Uma aplicação fica preta, o ecrã principal aparece", "A aplicação protege o vídeo", "Não há nada a corrigir: é uma escolha da aplicação. Fotografias, navegadores e os seus vídeos aparecem normalmente."],
+      ["Fica tudo preto, até o ecrã principal", "O descodificador de vídeo do PC", "Ative o Modo de compatibilidade nas definições do Mirlow, ou atualize o controlador da placa gráfica."],
+      ["A imagem congela ou desfaz-se", "O Wi-Fi, ou o descodificador", "Aproxime-se do router ou ligue o PC por cabo. Se continuar, experimente o Modo de compatibilidade."],
+    ],
     sections: [
       {
         title: "Primeiro, descubra qual das duas é",
@@ -567,7 +573,7 @@ export const pt: Guides = {
       {
         title: "O que o PC recebe",
         body: [
-          "A imagem que está no ecrã do iPhone e o som, e mais nada. O PC não tem acesso às suas fotografias, mensagens, palavras-passe ou ficheiros, e não consegue controlar o telemóvel. Quando pára a projeção, deixa de receber o que quer que seja.",
+          "A imagem que está no ecrã do iPhone e o som, e mais nada. O PC não tem acesso às suas fotografias, mensagens, palavras-passe ou ficheiros. Só consegue usar o telemóvel se ativar Rato e teclado no Mirlow e emparelhar o telemóvel com o PC por Bluetooth. Quando pára a projeção, deixa de receber o que quer que seja.",
           "Mas tudo o que está no ecrã é mostrado, incluindo as notificações que aparecem e o que escrever à vista. Ative um modo de Concentração, como Não incomodar, antes de projetar à frente de outras pessoas.",
         ],
       },
@@ -673,7 +679,7 @@ export const pt: Guides = {
       },
       {
         q: "Posso controlar o telemóvel a partir do PC?",
-        a: "Não. A projeção tem um só sentido: o PC mostra o ecrã do telemóvel e continua a usar o telemóvel pelo toque.",
+        a: "Sim. Ative Rato e teclado nas definições do Mirlow e emparelhe o telemóvel com o PC por Bluetooth, uma vez. Depois clique na imagem para usar o telemóvel com o rato e o teclado; o botão direito volta atrás e Esc devolve-lhe o rato.",
       },
       {
         q: "É grátis?",

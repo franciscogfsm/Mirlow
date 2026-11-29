@@ -4,9 +4,9 @@ export const en: Guides = {
   iphone: {
     title: "How to mirror your iPhone to a Windows PC",
     short: "Mirror an iPhone to a PC",
-    metaTitle: "How to mirror an iPhone to a Windows PC for free, wirelessly",
+    metaTitle: "How to Mirror iPhone to PC for Free | Windows 10 & 11",
     description:
-      "Step by step: show your iPhone screen on a Windows 10 or 11 PC over Wi-Fi, with sound, with no cable and nothing to install on the phone. Free.",
+      "Mirror your iPhone screen to a Windows 10 or 11 PC for free with AirPlay. Step by step, with sound, no cable and no app to install on the iPhone.",
     lead: "Windows cannot receive an iPhone's screen on its own, but a small free app fixes that. With Mirlow on your PC, the Screen Mirroring button that is already on your iPhone does the rest: no cable, no app on the phone, no account.",
     steps: [
       {
@@ -263,10 +263,16 @@ export const en: Guides = {
   "black-screen": {
     title: "Black screen when mirroring your iPhone to a PC",
     short: "Black screen when mirroring",
-    metaTitle: "Black screen when mirroring an iPhone to a PC: why, and what to do",
+    metaTitle: "iPhone Screen Mirroring Black Screen? Causes & Fixes",
     description:
-      "A black picture while screen mirroring has two usual causes: the app protects its video, or the PC's video decoder is struggling. Here is how to tell which.",
+      "iPhone mirroring shows a black screen on your PC? Tell a protected app from a decoder problem in ten seconds, and fix the picture with one setting.",
     lead: "A black picture while mirroring means one of two things. Either the app on your iPhone refuses to be mirrored, which no receiver can change, or the PC is having trouble decoding the video, which a setting fixes. Telling them apart takes ten seconds.",
+    table: [
+      ["What you see", "Likely cause", "What to do"],
+      ["One app is black, the Home Screen shows", "The app protects its video", "Nothing to fix: it is the app's choice. Photos, browsers and your own videos mirror normally."],
+      ["Everything is black, even the Home Screen", "The PC's video decoder", "Turn on Compatibility mode in Mirlow's settings, or update the graphics driver."],
+      ["The picture freezes or breaks up", "Wi-Fi, or the decoder", "Move closer to the router or connect the PC by cable. If it continues, try Compatibility mode."],
+    ],
     sections: [
       {
         title: "First, find out which one it is",
@@ -372,7 +378,7 @@ export const en: Guides = {
   audio: {
     title: "How to play your iPhone's sound through your PC speakers",
     short: "Play iPhone audio on a PC",
-    metaTitle: "Play iPhone audio through PC speakers with AirPlay, free",
+    metaTitle: "Play iPhone Audio on PC for Free | AirPlay for Windows",
     description:
       "Send music, podcasts or any sound from an iPhone or iPad to the speakers of a Windows PC over Wi-Fi with AirPlay. Free, with no cable and no Bluetooth pairing.",
     lead: "A PC with good speakers makes a fine AirPlay speaker. With Mirlow open on Windows, your iPhone can send just its sound to the PC, without showing its screen, the same way it would to a wireless speaker.",
@@ -499,9 +505,9 @@ export const en: Guides = {
   "no-wifi": {
     title: "Mirroring an iPhone to a PC without Wi-Fi, or with a USB cable",
     short: "Mirror without Wi-Fi or with USB",
-    metaTitle: "Mirror an iPhone to a PC without Wi-Fi or with USB: what is possible",
+    metaTitle: "Mirror iPhone to PC Without Wi-Fi? What Works",
     description:
-      "Screen mirroring needs a local network, not the internet. What works without Wi-Fi or an internet connection, and why a USB cable or Bluetooth will not do it.",
+      "Mirroring needs a local network, not the internet. What works without Wi-Fi: a router with no internet, Ethernet, a hotspot, and why USB and Bluetooth will not.",
     lead: "Screen mirroring needs the iPhone and the PC to be on the same local network. It does not need the internet. That difference answers most questions about mirroring without Wi-Fi, and about cables.",
     sections: [
       {
@@ -559,15 +565,15 @@ export const en: Guides = {
   safe: {
     title: "Is screen mirroring safe?",
     short: "Is screen mirroring safe?",
-    metaTitle: "Is screen mirroring an iPhone to a PC safe and private?",
+    metaTitle: "Is iPhone Screen Mirroring Safe? Privacy & Security",
     description:
-      "What screen mirroring shares and what it does not, who can connect to your PC, and five habits for mirroring an iPhone to a Windows PC privately.",
+      "Is AirPlay screen mirroring safe? What your iPhone shares with the PC, whether your screen goes online, who can connect, and five habits that keep it private.",
     lead: "Mirroring shows your screen. It does not hand over your phone. Knowing exactly what is shared, and with whom, makes it easy to use without surprises.",
     sections: [
       {
         title: "What the PC receives",
         body: [
-          "The picture on your iPhone's screen and its sound, and nothing else. The PC gets no access to your photos, messages, passwords or files, and cannot control the phone. When you stop mirroring, it receives nothing.",
+          "The picture on your iPhone's screen and its sound, and nothing else. The PC gets no access to your photos, messages, passwords or files. It can only work the phone if you turn on Mouse and keyboard in Mirlow and pair the phone with the PC over Bluetooth yourself. When you stop mirroring, it receives nothing.",
           "Everything on the screen is shown, though, including notifications that pop up and anything you type in view. Turn on a Focus such as Do Not Disturb before mirroring in front of other people.",
         ],
       },
@@ -673,7 +679,7 @@ export const en: Guides = {
       },
       {
         q: "Can I control the phone from the PC?",
-        a: "No. Mirroring is one-way: the PC shows the phone's screen and you keep using the phone by touch.",
+        a: "Yes. Turn on Mouse and keyboard in Mirlow's settings and pair the phone with the PC over Bluetooth, once. Then click the picture to use the phone with your mouse and keyboard; right-click goes back, and Esc gives you your mouse back.",
       },
       {
         q: "Is it free?",

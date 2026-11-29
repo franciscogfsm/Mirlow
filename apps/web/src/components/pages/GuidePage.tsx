@@ -71,6 +71,32 @@ export function GuidePage({ locale, id }: { locale: Locale; id: GuideId }) {
 
         <h1 className={`mt-6 ${pageHeading}`}>{guide.title}</h1>
         <p className="!mt-8 text-[1.2rem] leading-relaxed !text-ink">{guide.lead}</p>
+        {guide.table && (
+          <div className="mt-8 overflow-x-auto">
+            <table className="w-full min-w-[520px] border-t border-line-strong text-left text-[15px] leading-snug">
+              <thead>
+                <tr className="border-b border-line-strong">
+                  {guide.table[0]?.map((cell) => (
+                    <th key={cell} scope="col" className="py-3 pr-5 text-[13px] font-medium text-faint">
+                      {cell}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {guide.table.slice(1).map((row) => (
+                  <tr key={row[0]} className="border-b border-line align-top">
+                    {row.map((cell, index) => (
+                      <td key={cell} className={`py-4 pr-5 ${index === 0 ? "font-medium text-ink" : "text-soft"}`}>
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
         <Download locale={locale} />
 
         {guide.steps && (

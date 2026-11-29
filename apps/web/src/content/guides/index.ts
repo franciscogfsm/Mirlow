@@ -12,6 +12,8 @@ export interface Guide {
   metaTitle: string;
   description: string;
   lead: string;
+  /** A symptom-to-fix table under the lead, for troubleshooting guides: a header row, then rows. */
+  table?: string[][];
   /** Numbered instructions, when the guide is a how-to. */
   steps?: { title: string; body: string }[];
   sections: { title: string; body: string[] }[];
@@ -21,7 +23,7 @@ export interface Guide {
 export type Guides = Record<GuideId, Guide>;
 
 /** The day the guides were last revised, for search engines. */
-export const guidesUpdated = "2026-10-13";
+export const guidesUpdated = "2026-11-29";
 
 const guides: Record<Locale, Guides> = { en, pt };
 

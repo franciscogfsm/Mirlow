@@ -422,9 +422,9 @@ export const en = {
 
   site: {
     meta: {
-      title: "Mirror your iPhone or Android to a Windows PC, free | Mirlow",
+      title: "Free AirPlay for Windows — Mirror iPhone to PC | Mirlow",
       description:
-        "Free screen mirroring for Windows 10 and 11. Mirror your iPhone, iPad or Android phone to your PC over Wi‑Fi: an AirPlay and Miracast receiver in one. No app on your phone, no account, no cable.",
+        "Turn your Windows 10 or 11 PC into a free AirPlay receiver. Mirror your iPhone or iPad with sound and almost no delay, with no app on the phone and no account. Android works too.",
       ogAlt: "A phone screen appearing on a Windows PC with Mirlow",
     },
     nav: {
