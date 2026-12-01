@@ -583,9 +583,10 @@ impl Supervisor {
         if settings.control || !software {
             command.args(["-vsync", "live", SOUND_LEAD]);
         }
-        // shortcut: AirPlay video (YouTube HLS) is opt-in for testing until the
-        // window and events are checked in that mode; make it a setting then.
-        if std::env::var_os("MIRLOW_HLS").is_some() {
+        // AirPlay video (YouTube casting to this PC).
+        // shortcut: Windows only, the one place it was tested with a phone; turn it on for
+        // Linux once checked there with the system's GStreamer (soup and hls plugins).
+        if cfg!(windows) {
             // -hls aborts unless $LANGUAGE/$LANG is set (even with -lang),
             // and Windows sets neither. It picks YouTube's audio track.
             // shortcut: "system" means English; read the Windows locale when this ships.

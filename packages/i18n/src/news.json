@@ -1,15 +1,13 @@
 {
-  "version": "1.14",
-  "speed": {
-    "before": 227,
-    "after": 28
-  },
+  "version": "1.15",
   "en": [
-    "Mirlow is now 8 times faster. What's on your iPhone reaches your PC in about 30 milliseconds, down from over 200, and the sound still matches the picture.",
-    "Full HD screens get a newer video format from the iPhone, which arrives sooner."
+    "Cast YouTube videos from your iPhone to your PC. In the YouTube app, tap the cast button and choose this PC under AirPlay. Videos play in Full HD, and you can change the quality from your phone.",
+    "Start with Windows: a new setting opens Mirlow in the tray when you sign in, so your phone always finds this PC.",
+    "If the picture goes black in Netflix, Disney+ or a similar app, Mirlow now tells you why: those apps hide their video from screen sharing."
   ],
   "pt": [
-    "O Mirlow está agora 8 vezes mais rápido. O que está no iPhone chega ao PC em cerca de 30 milissegundos, em vez de mais de 200, e o som continua certo com a imagem.",
-    "Os ecrãs Full HD recebem do iPhone um formato de vídeo mais recente, que chega mais depressa."
+    "Envie vídeos do YouTube do iPhone para o PC. Na app do YouTube, toque no botão de transmitir e escolha este PC em AirPlay. Os vídeos passam em Full HD, e pode mudar a qualidade no telemóvel.",
+    "Iniciar com o Windows: uma nova definição abre o Mirlow na barra de tarefas quando inicia sessão, para o telemóvel encontrar sempre este PC.",
+    "Se a imagem ficar preta na Netflix, no Disney+ ou numa app parecida, o Mirlow explica porquê: essas apps escondem o vídeo da partilha de ecrã."
   ]
 }
