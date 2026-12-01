@@ -56,6 +56,8 @@ export interface Settings {
   pointerSpeed: number;
   /** Look for Android phones paired for mirroring over Wi-Fi. Switched with `androidEnable`. */
   androidWifi: boolean;
+  /** Open Mirlow in the tray when the user signs in to Windows. */
+  startWithWindows: boolean;
 }
 
 /** An Android phone connected over Wi-Fi or USB. Mirrors `scrcpy::Phone`. */
@@ -189,6 +191,9 @@ export const api = {
   captureRecording: () => invoke<boolean>("capture_recording"),
   onRecording: (handler: (recording: Recording) => void): Promise<UnlistenFn> =>
     listen<Recording>("capture:recording", (event) => handler(event.payload)),
+  /** The picture has stayed all black (a streaming app hiding its video), or is no longer. */
+  onDark: (handler: (dark: boolean) => void): Promise<UnlistenFn> =>
+    listen<boolean>("capture:dark", (event) => handler(event.payload)),
   getRemoteStatus: () => invoke<RemoteStatus>("get_remote_status"),
   onRemoteStatus: (handler: (status: RemoteStatus) => void): Promise<UnlistenFn> =>
     listen<RemoteStatus>("remote:status", (event) => handler(event.payload)),

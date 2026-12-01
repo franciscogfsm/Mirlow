@@ -1,0 +1,46 @@
+AirPlay video (-hls, YouTube) froze a few seconds in and the phone gave up.
+GStreamer's hlsdemux2 posts buffering messages all through playback, often
+stuck around 30-40%, and the renderer paused the pipeline on any message below
+100%, so it never resumed. Honour buffering only until the video first plays.
+Reported upstream as FDH2/UxPlay#641, with this approach.
+
+--- a/renderers/video_renderer.c	2026-12-01 00:31:42.820216200 +0000
++++ b/renderers/video_renderer.c	2026-12-01 00:31:43.057144000 +0000
+@@ -73,6 +73,8 @@
+ static gint64 hls_duration = 0;
+ static gboolean hls_seek_enabled = FALSE;
+ static gboolean hls_playing = FALSE;
++/* set once this video has first played: from then on, buffering does not pause it */
++static gboolean hls_started = FALSE;
+ static gboolean hls_buffer_empty = FALSE;
+ static gboolean hls_buffer_full = FALSE;
+ static gdouble hls_volume_level = 1.0; 
+@@ -286,6 +288,7 @@
+     logger_debug = (logger_get_level(logger) >= LOGGER_DEBUG);
+     hls_seek_enabled = FALSE;
+     hls_playing = FALSE;
++    hls_started = FALSE;
+     hls_seek_start = -1;
+     hls_seek_end = -1;
+     hls_duration = -1;
+@@ -931,7 +934,11 @@
+                 renderer->buffering_level = percent;
+                 logger_log(logger, LOGGER_DEBUG, "Buffering :%d percent done", percent);
+                 if (percent < 100) {
+-                    gst_element_set_state (renderer->pipeline, GST_STATE_PAUSED);
++                    /* hlsdemux2 reports buffering all through playback and may never
++                       reach 100%: pausing for it after the start freezes the video */
++                    if (!hls_started) {
++                        gst_element_set_state (renderer->pipeline, GST_STATE_PAUSED);
++                    }
+                 } else {
+                     hls_buffer_full = TRUE;
+                     gst_element_set_state (renderer->pipeline, GST_STATE_PLAYING);
+@@ -994,6 +1001,7 @@
+                 break;
+             } 
+             hls_playing = TRUE;
++            hls_started = TRUE;
+             GstQuery *query = NULL;
+             query = gst_query_new_seeking(GST_FORMAT_TIME);
+                 if (gst_element_query(renderer->pipeline, query)) {

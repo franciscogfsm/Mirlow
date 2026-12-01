@@ -107,3 +107,53 @@ pub fn recording(app: &AppHandle) -> bool {
     app.state::<Recorder>().stop.lock().unwrap().is_some()
 }
 
+/// Sent with `true` when the picture has been all black for a while (a
+/// streaming app hiding its video from screen sharing), `false` once it is not.
+pub const DARK_EVENT: &str = "capture:dark";
+
+/// Looks at a tiny copy of the picture every couple of seconds, for as long
+/// as Mirlow runs, and says through [`DARK_EVENT`] when it stays black.
+pub fn watch_dark(app: AppHandle) {
+    const EVERY: std::time::Duration = std::time::Duration::from_secs(2);
+    const CHECKS: u32 = 3; // about six seconds, so a fade to black in a film does not count
+    thread::spawn(move || {
+        let Ok(mut grabber) = platform::Grabber::new(32, 32) else { return };
+        let (mut black_for, mut told) = (0, false);
+        loop {
+            thread::sleep(EVERY);
+            let dark = match crate::video::picture_state(&app) {
+                Picture::Shown { window, area } => match grabber.grab(window, area) {
+                    Ok(pixels) => is_black(pixels),
+                    Err(_) => continue,
+                },
+                // Paused or behind a sheet: nothing to look at, keep what was said.
+                Picture::Hidden => continue,
+                Picture::Gone => false,
+            };
+            black_for = if dark { black_for + 1 } else { 0 };
+            let now = black_for >= CHECKS;
+            if now != told {
+                told = now;
+                let _ = app.emit(DARK_EVENT, now);
+            }
+        }
+    });
+}
+
+/// Whether BGRA pixels are all black, allowing for the faint noise of video.
+fn is_black(pixels: &[u8]) -> bool {
+    pixels.chunks_exact(4).all(|p| p[0] <= 16 && p[1] <= 16 && p[2] <= 16)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_black;
+
+    #[test]
+    fn black_allows_noise_but_not_a_picture() {
+        assert!(is_black(&[0, 0, 0, 0, 12, 9, 16, 255]));
+        assert!(!is_black(&[0, 0, 0, 0, 200, 200, 200, 255]));
+        assert!(!is_black(&[0, 0, 0, 0, 0, 0, 40, 0])); // one dim red pixel is still a picture
+    }
+}
+

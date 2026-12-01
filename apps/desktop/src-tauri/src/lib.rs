@@ -1,3 +1,4 @@
+mod autostart;
 mod awake;
 mod capture;
 mod diagnostics;
@@ -47,6 +48,7 @@ fn update_settings(
     remote: State<'_, Remote>,
 ) -> Result<Settings, String> {
     let mut next = settings.normalized();
+    autostart::set(next.start_with_windows)?;
     let restart = {
         let mut current = state.settings.lock().unwrap();
         // Android over Wi-Fi is switched by its own commands, which pairing
@@ -364,6 +366,10 @@ pub fn run() {
             let engine_dir = engine::locate(resource_dir.as_deref());
 
             let settings = Arc::new(Mutex::new(Settings::load(&config_dir)));
+            // Refreshed each launch, so the entry follows the app if it moves.
+            if settings.lock().unwrap().start_with_windows {
+                let _ = autostart::set(true);
+            }
             app.manage(AppState {
                 settings: settings.clone(),
                 config_dir,
@@ -378,11 +384,17 @@ pub fn run() {
             app.manage(Miracast::start(handle, settings, engine.clone()));
             app.manage(engine);
             tray::create(app.handle())?;
+            capture::watch_dark(app.handle().clone());
             // The interface shows the window when it is ready. Should it
             // never be, the window still appears rather than staying hidden.
             let handle = app.handle().clone();
+            // Opened at sign-in, Mirlow stays in the tray until a phone connects.
+            let launched = autostart::launched();
             std::thread::spawn(move || {
                 std::thread::sleep(std::time::Duration::from_secs(5));
+                if launched {
+                    return;
+                }
                 let hidden = handle
                     .get_webview_window("main")
                     .is_some_and(|window| !window.is_visible().unwrap_or(true));

@@ -48,4 +48,6 @@
   Pop $0
   nsExec::Exec 'netsh advfirewall firewall delete rule name=all program="$INSTDIR\scrcpy\adb.exe"'
   Pop $0
+  ; "Start with Windows" in Settings; left behind, Windows would run a missing file at sign-in.
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Mirlow"
 !macroend

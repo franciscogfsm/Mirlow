@@ -4,7 +4,7 @@
 
 # Mirlow
 
-**Mirror your iPhone or Android phone to Windows. For free.**
+**Mirror your iPhone or Android phone to Windows in 28 ms. For free.**
 
 Open Mirlow, tap Screen Mirroring on your iPhone or Smart View on your Android, and your screen is on your PC.<br>
 No app on the phone, no account, no cable.
@@ -48,6 +48,18 @@ UxPlay tuned by hand gets the same speed, but its sound plays 76 ms before the p
 <sub>Measured on an iPhone 16 Pro Max and a Windows 11 PC on the same Wi‑Fi. [How we measured](#how-we-measured)</sub>
 
 </div>
+
+## Mirlow at a glance
+
+| | |
+| --- | --- |
+| **Delay, phone to PC** | 28 ms. Fast enough to type and play on. |
+| **Sound against picture** | Within 10 ms. Lips and voices stay together. |
+| **Phones** | iPhone, iPad, Mac and Android, in one app. |
+| **Android** | Over Wi‑Fi, a USB cable, or Smart View. |
+| **Getting started** | Install, open, tap. Nothing to install on the phone. |
+| **Download** | 21 MB, engine included. |
+| **Price** | Free. No account, no trial, no watermark. |
 
 ## How it works
 
@@ -219,10 +231,10 @@ Verified on Windows 11 (the machine this was built on):
 - The website builds, in both languages, with language detection and hreflang.
 - The installer builds.
 
-**Not verified here, because it needs an Apple device:** discovery from a real
-iPhone, an actual mirroring session, sound, and input passing through the
-picture to the window. Run [`docs/VALIDATION.md`](docs/VALIDATION.md) before
-relying on it or publishing a release.
+- With a real iPhone 16 Pro Max: discovery, mirroring, sound, and the delay
+  and lip sync in [How we measured](#how-we-measured).
+
+Before publishing a release, run [`docs/VALIDATION.md`](docs/VALIDATION.md).
 
 ## Build it yourself
 

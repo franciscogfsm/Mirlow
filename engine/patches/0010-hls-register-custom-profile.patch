@@ -1,0 +1,29 @@
+Backport of upstream FDH2/UxPlay d4b7373 (the uxplay.cpp part): the
+get_custom_profile callback was never registered, so "-custom" was parsed and
+then ignored, and the master playlist was never filtered. The desktop app
+uses it to keep YouTube on H.264: playbin cannot switch codec mid-stream, so
+when hlsdemux2 stepped up from an H.264 stream to a VP9 one the video froze
+("hlsdemux2 Internal data stream error").
+
+--- a/uxplay.cpp	2026-12-01 00:47:41.980349700 +0000
++++ b/uxplay.cpp	2026-12-01 00:47:42.173240900 +0000
+@@ -3095,6 +3095,11 @@
+ }
+ /* control  callbacks for video player (unimplemented) */
+ 
++extern "C" void get_custom_profile(void *cls, const char **custom_profile) {
++    /* fetches a pointer to  std::string custom_profile_string.c_str()  */
++    *custom_profile = (custom_profile_string.empty() ? NULL : custom_profile_string.c_str());
++}
++
+ extern "C" void on_video_play(void *cls, const char* location, const float start_position) {
+     /* start_position needs to be implemented */
+     video_renderer_set_start(start_position);
+@@ -3226,6 +3231,7 @@
+     raop_cbs.mirror_video_running = mirror_video_running;
+ #endif
+     raop_cbs.on_video_play = on_video_play;
++    raop_cbs.get_custom_profile = get_custom_profile;
+     raop_cbs.on_video_scrub = on_video_scrub;
+     raop_cbs.on_video_rate = on_video_rate;
+     raop_cbs.on_video_stop = on_video_stop;

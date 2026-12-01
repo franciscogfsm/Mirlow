@@ -583,6 +583,22 @@ impl Supervisor {
         if settings.control || !software {
             command.args(["-vsync", "live", SOUND_LEAD]);
         }
+        // shortcut: AirPlay video (YouTube HLS) is opt-in for testing until the
+        // window and events are checked in that mode; make it a setting then.
+        if std::env::var_os("MIRLOW_HLS").is_some() {
+            // -hls aborts unless $LANGUAGE/$LANG is set (even with -lang),
+            // and Windows sets neither. It picks YouTube's audio track.
+            // shortcut: "system" means English; read the Windows locale when this ships.
+            let lang = if settings.language == "pt" { "pt:en" } else { "en" };
+            // playbin 2, not 3: with D3D11 hardware decoding, playbin3 deadlocks on
+            // any seek (the start position, or scrubbing on the phone), and waits
+            // forever on a subtitle track it cannot decode. playbin2 does neither.
+            command.args(["-hls", "2"]).env("LANGUAGE", lang);
+            // H.264 only (YouTube offers it up to 1080p): the player cannot
+            // change codec mid-video, so stepping up to a VP9 stream froze it
+            // (engine patch 0010), and every PC can decode H.264.
+            command.args(["-custom", "HEVC:0;VP9:0;AV1:0"]);
+        }
 
         // On Windows the engine must find only the libraries and plugins
         // shipped with it. On Linux it uses the system's GStreamer, which
@@ -604,7 +620,9 @@ impl Supervisor {
                     "GST_PLUGIN_SCANNER_1_0",
                     dir.join("libexec").join("gstreamer-1.0").join("gst-plugin-scanner.exe"),
                 )
-                .env("GST_REGISTRY_1_0", registry_file(&self.shared.data_dir));
+                .env("GST_REGISTRY_1_0", registry_file(&self.shared.data_dir))
+                // The bundled GnuTLS module, for HTTPS video streams (-hls).
+                .env("GIO_MODULE_DIR", dir.join("lib").join("gio").join("modules"));
         }
         #[cfg(target_os = "linux")]
         {

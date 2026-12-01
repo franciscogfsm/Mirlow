@@ -1,0 +1,18 @@
+Every message after the upgrade on a reverse-HTTP (PTTH) connection is the
+phone's reply, but the line meant to mark it so called the getter instead of
+the setter. The phone's "HTTP/1.1 200 OK" was then parsed as a request, failed
+(HPE_INVALID_METHOD) and the connection was closed, so the FCUP playlist
+requests for AirPlay video (-hls, YouTube) went to a closed socket (WSA 10038)
+and the video never started. Upstream reworked this in October 2026.
+
+--- a/lib/httpd.c	2026-11-30 16:54:33.452549500 +0000
++++ b/lib/httpd.c	2026-11-30 16:54:41.292454600 +0000
+@@ -481,7 +481,7 @@
+                 connection->request = http_request_init();
+                 assert(connection->request);
+                 if (connection->type == CONNECTION_TYPE_PTTH) {
+-                    http_request_is_reverse(connection->request);
++                    http_request_set_reverse(connection->request);
+                 }
+                 logger_log(httpd->logger, LOGGER_DEBUG, "new request, connection %d, socket %d type %s",
+                            i, connection->socket_fd, typename [connection->type]);

@@ -300,6 +300,18 @@ export function SettingsSheet({
       </Row>
 
       <Row
+        label={s.startWithWindows.label}
+        description={s.startWithWindows.description}
+        htmlFor="setting-start-with-windows"
+      >
+        <Switch
+          id="setting-start-with-windows"
+          checked={settings.startWithWindows}
+          onCheckedChange={(startWithWindows) => onChange({ startWithWindows })}
+        />
+      </Row>
+
+      <Row
         label={s.compatibility.label}
         description={s.compatibility.description}
         htmlFor="setting-compatibility"

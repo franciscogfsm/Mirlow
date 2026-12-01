@@ -1,0 +1,18 @@
+AirPlay video (YouTube) looked blurry: the player chose the stream from its own
+measure of download speed, and YouTube delivers HLS segments at about playback
+speed, so the choice started at 240p and rarely got past 480p. Tell playbin a
+connection speed of 100 Mbps: the demuxer then takes the best stream in the
+master playlist at once (1080p60 H.264 with the desktop app's -custom profile).
+
+--- a/renderers/video_renderer.c	2026-12-01 01:46:36.090944000 +0000
++++ b/renderers/video_renderer.c	2026-12-01 01:46:36.243719500 +0000
+@@ -368,6 +368,9 @@
+             flags |= GST_PLAY_FLAG_BUFFERING;    // set by default in playbin3, but not in playbin2; is it needed?
+             g_object_set(renderer_type[i]->pipeline, "flags", flags, NULL);
+             g_object_set(renderer_type[i]->pipeline, "volume", hls_volume_level, NULL);
++            /* take the best stream at once and keep it: measured on YouTube's paced
++               downloads, the adaptive choice stayed at 240p to 480p */
++            g_object_set(renderer_type[i]->pipeline, "connection-speed", (guint64) 100000, NULL);
+             //g_object_set (G_OBJECT (renderer_type[i]->pipeline), "uri", uri, NULL);
+         } else {
+             bool jpeg_pipeline = false;

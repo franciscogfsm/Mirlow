@@ -90,6 +90,7 @@ export const pt: Dictionary = {
       waiting: "A imagem volta assim que o {device} a enviar de novo.",
       waitingUnknown: "A imagem volta assim que o telemóvel a enviar de novo.",
       sound: "O som continua a tocar",
+      protected: "Ecrã preto? A Netflix, o Disney+ e outras apps de streaming escondem o vídeo da partilha de ecrã.",
     },
     control: {
       hint: "{device} · clique para controlar",
@@ -104,7 +105,7 @@ export const pt: Dictionary = {
     wifi: {
       ready: "Os seus telemóveis Android",
       mirror: "Projetar {device}",
-      setUp: "Sem atraso, com rato e teclado: configure a projeção por Wi‑Fi",
+      setUp: "Sem atraso, com rato e teclado: projeção por Wi‑Fi",
       hint: "{device} · clique e escreva na imagem",
       hintUnknown: "Clique e escreva na imagem",
       allowUsb: "Há um telemóvel ligado por cabo: toque em Permitir nele para este PC o projetar.",
@@ -274,6 +275,10 @@ export const pt: Dictionary = {
       sound: {
         label: "Reproduzir som",
         description: "Ouça o áudio do telemóvel neste PC.",
+      },
+      startWithWindows: {
+        label: "Iniciar com o Windows",
+        description: "Abre o Mirlow na área de notificação quando inicia sessão, para o telemóvel encontrar sempre este PC.",
       },
       compatibility: {
         label: "Modo de compatibilidade",

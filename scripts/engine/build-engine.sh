@@ -78,6 +78,8 @@ PLUGINS=(
   videoconvertscale videofilter                         # videoconvert, videoscale, videoflip
   audioconvert audioresample volume level audioparsers  # audio chain
   wasapi2 wasapi directsound autodetect                 # audio output
+  soup adaptivedemux2 hls                               # AirPlay video (-hls): HTTP + HLS demux
+  isomp4 mpegtsdemux id3demux                           # HLS segment containers
 )
 for name in "${PLUGINS[@]}"; do
   f="$PREFIX/lib/gstreamer-1.0/libgst$name.dll"
@@ -87,6 +89,13 @@ for name in "${PLUGINS[@]}"; do
     echo "!! plugin not found, skipped: libgst$name.dll"
   fi
 done
+
+# Loaded with g_module_open at runtime, so the DLL scan below cannot see them:
+# libsoup for souphttpsrc/hlsdemux2, and the GnuTLS GIO module for HTTPS
+# (it trusts the Windows certificate store, so no CA bundle to ship).
+cp "$PREFIX/bin/libsoup-3.0-0.dll" "$OUT/bin/"
+mkdir -p "$OUT/lib/gio/modules"
+cp "$PREFIX/lib/gio/modules/libgiognutls.dll" "$OUT/lib/gio/modules/"
 
 # Our FFmpeg goes in first, so the search below finds it before MSYS2's.
 cp "$FFMPEG"/bin/*.dll "$OUT/bin/"
@@ -109,6 +118,8 @@ log "Collecting licences"
   cat "$WORK/dlls.txt"
   for name in "${PLUGINS[@]}"; do echo "$PREFIX/lib/gstreamer-1.0/libgst$name.dll"; done
   echo "$PREFIX/libexec/gstreamer-1.0/gst-plugin-scanner.exe"
+  echo "$PREFIX/bin/libsoup-3.0-0.dll"
+  echo "$PREFIX/lib/gio/modules/libgiognutls.dll"
 } | while read -r f; do
   [ -f "$f" ] && pacman -Qoq "$f" 2>/dev/null || true
 done | sort -u > "$WORK/packages.txt"

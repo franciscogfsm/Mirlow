@@ -24,6 +24,8 @@ pub struct Settings {
     pub pointer_speed: u8,
     /// Look for Android phones paired for mirroring over Wi-Fi with scrcpy.
     pub android_wifi: bool,
+    /// Open Mirlow in the tray when the user signs in to Windows.
+    pub start_with_windows: bool,
 }
 
 impl Default for Settings {
@@ -37,6 +39,7 @@ impl Default for Settings {
             control: false,
             pointer_speed: 5,
             android_wifi: false,
+            start_with_windows: false,
         }
     }
 }

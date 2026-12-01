@@ -40,8 +40,14 @@ pub fn reveal_window(app: &AppHandle) {
 
 /// Shows the main window as Mirlow opens. The interface does it once it has
 /// something to show; this is for when it never does.
+/// Opened at sign-in, the first call (the interface being ready) is skipped,
+/// so Mirlow waits in the tray; later calls come from a phone connecting.
 #[tauri::command]
 pub fn reveal(app: AppHandle) {
+    static SKIPPED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    if crate::autostart::launched() && !SKIPPED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+        return;
+    }
     reveal_window(&app);
 }
 

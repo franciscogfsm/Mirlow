@@ -44,6 +44,7 @@ let settings: Settings = {
   control: params.has("remote"),
   pointerSpeed: 5,
   androidWifi: params.has("phones"),
+  startWithWindows: false,
 };
 
 // preview.html?phones=Pixel 9,Galaxy S24 shows Android over Wi-Fi on, with those phones ready;

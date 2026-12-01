@@ -538,6 +538,11 @@ export function App() {
   useEffect(() => {
     if (ready) void api.reveal();
   }, [ready]);
+  // A phone connecting brings the window back from the tray.
+  const live = status?.phase === "connecting" || status?.phase === "mirroring";
+  useEffect(() => {
+    if (live) void api.reveal();
+  }, [live]);
 
   if (!status || !settings) return null;
 

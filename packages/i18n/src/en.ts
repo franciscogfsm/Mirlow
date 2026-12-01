@@ -87,6 +87,7 @@ export const en = {
       waiting: "It will be back as soon as {device} sends it again.",
       waitingUnknown: "It will be back as soon as your phone sends it again.",
       sound: "Sound is still playing",
+      protected: "Black screen? Netflix, Disney+ and other streaming apps hide their video from screen sharing.",
     },
     control: {
       hint: "{device} · click to control",
@@ -101,7 +102,7 @@ export const en = {
     wifi: {
       ready: "Your Android phones",
       mirror: "Mirror {device}",
-      setUp: "No delay, with mouse and keyboard: set up Wi‑Fi mirroring",
+      setUp: "No delay, mouse and keyboard: Wi‑Fi mirroring",
       hint: "{device} · click and type on the picture",
       hintUnknown: "Click and type on the picture",
       allowUsb: "A phone is plugged in: tap Allow on it to let this PC mirror it.",
@@ -269,6 +270,10 @@ export const en = {
       sound: {
         label: "Play sound",
         description: "Hear your phone's audio through this PC.",
+      },
+      startWithWindows: {
+        label: "Start with Windows",
+        description: "Open Mirlow in the tray when you sign in, so your phone always finds this PC.",
       },
       compatibility: {
         label: "Compatibility mode",

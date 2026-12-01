@@ -1,4 +1,4 @@
-import { Lock, Pause } from "lucide-react";
+import { EyeOff, Lock, Pause } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api, type Rect, type VideoSize } from "../lib/api";
@@ -17,6 +17,12 @@ const WINDOWED_RADIUS = 20;
 const RESUME_MS = 220;
 /** Below this size (either side) the paused picture says only what happened. */
 const ROOMY = 220;
+/**
+ * The strip under a black picture that says why it is black. The web view
+ * cannot draw over the picture, so the picture gives up this much height;
+ * it is all black, so being squashed a little does not show.
+ */
+const DARK_STRIP = 44;
 
 /** Why the picture has stopped, and what carries on without it. */
 export interface PauseInfo {
@@ -163,6 +169,13 @@ export function MirrorStage({
   const [settled, setSettled] = useState(false);
   const aspect = video.width / video.height;
   const paused = pause !== null;
+  const { t } = useI18n();
+
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const stop = api.onDark(setDark);
+    return () => void stop.then((unlisten) => unlisten());
+  }, []);
 
   // Covered at once when the picture pauses; uncovered a moment after it returns.
   const [uncovered, setUncovered] = useState(!paused);
@@ -226,9 +239,10 @@ export function MirrorStage({
   useEffect(() => onCaptureChange(captured), [captured]);
 
   const radius = fullscreen ? 0 : WINDOWED_RADIUS;
+  const strip = dark && !paused && picture !== null && picture.height >= DARK_STRIP * 4 ? DARK_STRIP : 0;
   const visible = settled && !hidden && uncovered && picture !== null;
   const key = picture
-    ? `${Math.round(picture.left)},${Math.round(picture.top)},${Math.round(picture.width)},${Math.round(picture.height)},${radius},${visible}`
+    ? `${Math.round(picture.left)},${Math.round(picture.top)},${Math.round(picture.width)},${Math.round(picture.height)},${radius},${visible},${strip}`
     : "";
 
   useEffect(() => {
@@ -238,7 +252,7 @@ export function MirrorStage({
       x: Math.round(picture.left * scale),
       y: Math.round(picture.top * scale),
       width: Math.round(picture.width * scale),
-      height: Math.round(picture.height * scale),
+      height: Math.round((picture.height - strip) * scale),
     };
     void api.layoutVideo(rect, visible, Math.round(radius * scale));
     // `key` captures every value the native layout depends on.
@@ -278,6 +292,22 @@ export function MirrorStage({
           transition={{ type: "spring", stiffness: 240, damping: 28 }}
         >
           <AnimatePresence>
+            {strip > 0 && (
+              <motion.p
+                key="dark"
+                className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 px-4 text-center text-[12px] leading-tight text-white/70"
+                style={{ height: strip }}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 6 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                role="status"
+                aria-live="polite"
+              >
+                <EyeOff size={14} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />
+                <span className="line-clamp-2">{t.paused.protected}</span>
+              </motion.p>
+            )}
             {pause && (
               <PausedPanel
                 key="paused"
