@@ -185,6 +185,10 @@ export const pt: Dictionary = {
         title: "Este PC não está ligado",
         body: "Ligue‑se por Wi‑Fi ou Ethernet e tente novamente.",
       },
+      iphoneCable: {
+        title: "Espelhar um iPhone por cabo USB",
+        body: "Ligue o iPhone a este PC, ative o Hotspot pessoal no iPhone e toque em Projeção do ecrã. O cabo passa a ser a rede entre os dois, sem Wi‑Fi pelo meio. O Windows precisa da app Dispositivos Apple (ou do iTunes) para ver o iPhone, e o PC pode usar os seus dados móveis para a internet enquanto estiver ligado.",
+      },
       vpn: {
         title: "Desligue qualquer VPN",
         body: "Uma VPN no telemóvel ou no PC pode impedir que se vejam um ao outro.",
@@ -284,6 +288,33 @@ export const pt: Dictionary = {
         label: "Modo de compatibilidade",
         description:
           "Ative se a imagem ficar preta ou bloquear. Consome um pouco mais de energia.",
+      },
+      iphoneUsb: {
+        label: "iPhone por USB",
+        description: "Espelhe pelo cabo, com uma imagem mais estável do que por Wi‑Fi. Basta configurar uma vez.",
+        waiting: "Faltam alguns passos",
+        ready: "Pronto para USB",
+        apple: {
+          todo: "Instale a app Dispositivos Apple, gratuita. O Windows precisa dela para usar o cabo do iPhone.",
+          done: "A app Dispositivos Apple está instalada",
+          action: "Instalar Dispositivos Apple",
+        },
+        plug: {
+          todo: "Ligue o iPhone a este PC, desbloqueie-o e toque em Confiar",
+          done: "O iPhone está ligado",
+        },
+        driver: {
+          todo: "Instale o controlador USB do Mirlow. O Windows pede permissão uma vez.",
+          done: "O controlador USB está instalado",
+          action: "Instalar controlador",
+          working: "A trabalhar…",
+          remove: "Remover o controlador USB",
+        },
+        result: {
+          noIphone: "Nenhum iPhone encontrado. Ligue-o, desbloqueie-o e tente novamente.",
+          blocked: "O Windows não permitiu o controlador, por isso nada foi alterado. O espelhamento por Wi‑Fi continua a funcionar.",
+          declined: "O controlador não foi instalado. O Windows pede permissão primeiro.",
+        },
       },
       control: {
         label: "Rato e teclado",

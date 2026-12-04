@@ -3,8 +3,10 @@ mod awake;
 mod capture;
 mod diagnostics;
 mod engine;
+mod iphone_usb;
 mod letterbox;
 mod miracast;
+mod quicktime;
 mod remote;
 mod scrcpy;
 mod settings;
@@ -239,6 +241,32 @@ async fn fix_all(app: AppHandle) -> diagnostics::Diagnostics {
     diagnostics::collect(miracast.status(), &programs)
 }
 
+/// Where setting up iPhone mirroring over USB stands.
+#[tauri::command]
+async fn iphone_usb_status() -> iphone_usb::Status {
+    iphone_usb::status()
+}
+
+/// Opens Apple Devices, which USB mirroring needs, in the Microsoft Store.
+#[tauri::command]
+fn iphone_usb_get_apple() {
+    diagnostics::open_settings(iphone_usb::APPLE_DEVICES_STORE);
+}
+
+/// Adds the USB filter driver to the iPhone plugged in, or takes it off,
+/// behind one Windows permission prompt. Says how it went: "done",
+/// "noIphone", "blocked" (Windows refused the driver, nothing changed) or
+/// "declined".
+#[tauri::command]
+async fn iphone_usb_driver(install: bool) -> &'static str {
+    match if install { iphone_usb::setup() } else { iphone_usb::remove() } {
+        0 => "done",
+        iphone_usb::EXIT_NO_IPHONE => "noIphone",
+        iphone_usb::EXIT_BLOCKED => "blocked",
+        _ => "declined",
+    }
+}
+
 #[tauri::command]
 fn open_network_settings() {
     diagnostics::open_network_settings();
@@ -305,6 +333,19 @@ fn note_panics() {
     }));
 }
 
+/// The helper modes the app starts copies of itself in, which do their work
+/// and exit without opening a window. Returns the exit code, or `None` for a
+/// normal start.
+pub fn helper(args: &[String]) -> Option<i32> {
+    match args.first()?.as_str() {
+        "--usb-iphone" => Some(iphone_usb::main(&args[1..])),
+        "--usb-iphone-switch" => Some(iphone_usb::switch_main(args.get(1).map_or("", String::as_str))),
+        "--usb-iphone-setup" => Some(iphone_usb::setup()),
+        "--usb-iphone-remove" => Some(iphone_usb::remove()),
+        _ => None,
+    }
+}
+
 pub fn run() {
     note_panics();
     // The picture is another program's window placed inside Mirlow's, which
@@ -347,6 +388,9 @@ pub fn run() {
             resume_capture,
             get_diagnostics,
             fix_all,
+            iphone_usb_status,
+            iphone_usb_get_apple,
+            iphone_usb_driver,
             open_network_settings,
             open_windows_settings,
             layout_video,

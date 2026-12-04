@@ -1,4 +1,4 @@
-import { Globe, Lock, RotateCw, Shield, ShieldCheck, Smartphone, Wifi, WifiOff } from "lucide-react";
+import { Globe, Lock, RotateCw, Shield, ShieldCheck, Smartphone, Usb, Wifi, WifiOff } from "lucide-react";
 import { links } from "@mirlow/i18n";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -172,6 +172,8 @@ export function HelpSheet({
               : h.sameNetwork.body
           }
         />
+
+        <Item icon={<Usb size={size} />} title={h.iphoneCable.title} body={h.iphoneCable.body} />
 
         <Item icon={<Lock size={size} />} title={h.vpn.title} body={h.vpn.body} />
 

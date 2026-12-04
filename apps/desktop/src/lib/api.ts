@@ -154,6 +154,19 @@ export interface Rect {
   height: number;
 }
 
+/** Mirrors `iphone_usb::Status`: how far setting up iPhone mirroring over USB has got. */
+export interface IphoneUsbStatus {
+  /** Apple Devices (or iTunes) is installed; Windows needs it to use the iPhone's cable modes. */
+  appleSupport: boolean;
+  iphone: boolean;
+  /** The USB driver is on every iPhone plugged in. */
+  driver: boolean;
+  /** This build has the driver files to install. */
+  files: boolean;
+}
+
+export type IphoneUsbResult = "done" | "noIphone" | "blocked" | "declined";
+
 export const api = {
   getStatus: () => invoke<Status>("get_status"),
   onStatus: (handler: (status: Status) => void): Promise<UnlistenFn> =>
@@ -163,6 +176,9 @@ export const api = {
   restartEngine: () => invoke<void>("restart_engine"),
   getEngineLog: () => invoke<string>("get_engine_log"),
   getDiagnostics: () => invoke<Diagnostics>("get_diagnostics"),
+  iphoneUsbStatus: () => invoke<IphoneUsbStatus>("iphone_usb_status"),
+  iphoneUsbGetApple: () => invoke<void>("iphone_usb_get_apple"),
+  iphoneUsbDriver: (install: boolean) => invoke<IphoneUsbResult>("iphone_usb_driver", { install }),
   fixAll: () => invoke<Diagnostics>("fix_all"),
   checkUpdate: () => invoke<{ version: string } | null>("check_update"),
   installUpdate: () => invoke<void>("install_update"),

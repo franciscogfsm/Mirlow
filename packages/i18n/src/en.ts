@@ -180,6 +180,10 @@ export const en = {
         title: "This PC isn't connected",
         body: "Connect to Wi‑Fi or Ethernet, then try again.",
       },
+      iphoneCable: {
+        title: "Mirror an iPhone over a USB cable",
+        body: "Plug the iPhone into this PC, turn on Personal Hotspot on the iPhone, then tap Screen Mirroring. The cable becomes your shared network, with no Wi‑Fi in between. Windows needs Apple's Apple Devices app (or iTunes) to see the iPhone, and the PC may use your mobile data for the internet while plugged in.",
+      },
       vpn: {
         title: "Turn off any VPN",
         body: "A VPN on your phone or PC can stop them from seeing each other.",
@@ -278,6 +282,33 @@ export const en = {
       compatibility: {
         label: "Compatibility mode",
         description: "Turn on if the picture is black or keeps freezing. Uses a little more power.",
+      },
+      iphoneUsb: {
+        label: "iPhone over USB",
+        description: "Mirror over the cable for a steadier picture than Wi‑Fi. It takes a one-time setup.",
+        waiting: "A few steps to set up",
+        ready: "Set up for USB",
+        apple: {
+          todo: "Install Apple Devices, Apple's free app. Windows needs it to use the iPhone's cable.",
+          done: "Apple Devices is installed",
+          action: "Install Apple Devices",
+        },
+        plug: {
+          todo: "Plug your iPhone into this PC, unlock it and tap Trust",
+          done: "Your iPhone is plugged in",
+        },
+        driver: {
+          todo: "Install Mirlow's USB driver. Windows asks for permission once.",
+          done: "The USB driver is installed",
+          action: "Install driver",
+          working: "Working…",
+          remove: "Remove the USB driver",
+        },
+        result: {
+          noIphone: "No iPhone was found. Plug it in, unlock it and try again.",
+          blocked: "Windows did not allow the driver, so nothing was changed. Mirroring over Wi‑Fi still works.",
+          declined: "The driver was not installed. Windows asks for permission first.",
+        },
       },
       control: {
         label: "Mouse and keyboard",

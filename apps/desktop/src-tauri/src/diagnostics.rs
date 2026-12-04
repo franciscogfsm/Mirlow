@@ -77,7 +77,7 @@ fn wifi_off() -> bool {
     false
 }
 
-fn hidden(program: &str) -> Command {
+pub(crate) fn hidden(program: &str) -> Command {
     let mut command = Command::new(program);
     #[cfg(windows)]
     {
@@ -225,7 +225,7 @@ pub fn fix(fixes: &Fixes) -> bool {
 
 /// PowerShell's -EncodedCommand takes base64 of UTF-16LE, which spares the
 /// script from every layer of quoting between here and there.
-fn encode_command(script: &str) -> String {
+pub(crate) fn encode_command(script: &str) -> String {
     const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let bytes: Vec<u8> = script.encode_utf16().flat_map(u16::to_le_bytes).collect();
     let mut encoded = String::with_capacity(bytes.len().div_ceil(3) * 4);
@@ -293,7 +293,7 @@ pub fn open_settings(page: &str) {
 /// Runs a program with administrator rights and waits for it. Returns its exit
 /// code, or `None` if it never ran (the user declined the permission prompt).
 #[cfg(windows)]
-fn run_elevated(program: &str, parameters: &str) -> Option<u32> {
+pub(crate) fn run_elevated(program: &str, parameters: &str) -> Option<u32> {
     use windows::core::{w, HSTRING, PCWSTR};
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObject, INFINITE};
@@ -325,6 +325,6 @@ fn run_elevated(program: &str, parameters: &str) -> Option<u32> {
 }
 
 #[cfg(not(windows))]
-fn run_elevated(_program: &str, _parameters: &str) -> Option<u32> {
+pub(crate) fn run_elevated(_program: &str, _parameters: &str) -> Option<u32> {
     None
 }

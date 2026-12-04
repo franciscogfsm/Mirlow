@@ -46,6 +46,19 @@ SDK Platform-Tools (Apache-2.0), **SDL** (zlib), **FFmpeg** (LGPL-2.1-or-later)
 and **libusb** (LGPL-2.1-or-later), as built by the scrcpy project; how they
 are built is in scrcpy's repository, under `app/deps/`.
 
+## iPhone over USB
+
+**libusb-win32** — <https://sourceforge.net/projects/libusb-win32/> — LGPL-2.1-or-later
+(the driver and library; the installer tool is GPL-2.0-or-later). Mirlow ships
+the unmodified 64-bit files of the official release pinned in
+`scripts/fetch-libusb.ps1` (`libusb0.sys`, `libusb0.dll`,
+`install-filter.exe`), installed in `usb/` with their `LICENSE.txt`.
+
+The protocol Mirlow speaks to the iPhone over the cable was worked out by
+**quicktime_video_hack** (<https://github.com/danielpaulus/quicktime_video_hack>,
+MIT, Copyright (c) 2019 danielpaulus). Mirlow's tests replay its recorded
+messages, kept with its licence in `apps/desktop/src-tauri/fixtures/quicktime/`.
+
 ## Desktop application
 
 The Mirlow window is built with [Tauri](https://tauri.app) (MIT or Apache-2.0),
@@ -69,7 +82,8 @@ its version number. The sources of the MSYS2-packaged libraries are published
 by MSYS2 (<https://github.com/msys2/MINGW-packages>, with source archives at
 <https://repo.msys2.org/mingw/sources/>), FFmpeg's by the FFmpeg project
 (<https://ffmpeg.org/releases/>), and scrcpy's, with the scripts that build the
-libraries it ships, by the scrcpy project (<https://github.com/Genymobile/scrcpy>). If you cannot obtain any of them
+libraries it ships, by the scrcpy project (<https://github.com/Genymobile/scrcpy>), and
+libusb-win32's with each of its releases (<https://sourceforge.net/projects/libusb-win32/files/>). If you cannot obtain any of them
 there, open an issue on the Mirlow repository and we will provide the source
 for the versions we distributed, for at least three years after that release.
 

@@ -36,6 +36,8 @@ if (-not (Test-Path $engineExe)) {
 
 # scrcpy, which mirrors and controls Android phones over Wi-Fi.
 & (Join-Path $PSScriptRoot 'fetch-scrcpy.ps1')
+# libusb-win32, the filter driver for mirroring an iPhone over its USB cable.
+& (Join-Path $PSScriptRoot 'fetch-libusb.ps1')
 
 # The runtime's bin folder holds only executables and DLLs. Anything else was
 # left behind by running the engine from there (drivers create cache folders

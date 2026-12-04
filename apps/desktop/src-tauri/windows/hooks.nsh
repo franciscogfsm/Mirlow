@@ -48,6 +48,10 @@
   Pop $0
   nsExec::Exec 'netsh advfirewall firewall delete rule name=all program="$INSTDIR\scrcpy\adb.exe"'
   Pop $0
+  ; Takes the USB filter driver off any iPhone it was added to for mirroring
+  ; over the cable, before its files go with the rest of Mirlow.
+  nsExec::Exec '"$INSTDIR\${MAINBINARYNAME}.exe" --usb-iphone-remove'
+  Pop $0
   ; "Start with Windows" in Settings; left behind, Windows would run a missing file at sign-in.
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Mirlow"
 !macroend

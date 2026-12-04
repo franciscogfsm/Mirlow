@@ -1,4 +1,4 @@
-# Runs the tests of src/capture/media.rs on their own. The app's own test
+# Runs the tests of src/capture/media.rs and src/quicktime.rs on their own. The app's own test
 # binary cannot start on Windows (Tauri's manifest is only given to the app),
 # and this code needs nothing from Tauri.
 #

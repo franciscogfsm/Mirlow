@@ -13,6 +13,7 @@ import {
 } from "../lib/api";
 import { useI18n } from "../lib/i18n";
 import { AndroidWifiSetting } from "./AndroidWifi";
+import { IphoneUsbSetting } from "./IphoneUsb";
 import { GlassButton, Segmented, Switch } from "./controls";
 import { Sheet } from "./Sheet";
 
@@ -324,6 +325,8 @@ export function SettingsSheet({
       </Row>
 
       <AndroidWifiSetting />
+
+      <IphoneUsbSetting />
 
       <div className="border-b border-line py-4">
         <div className="flex items-center justify-between gap-5">
