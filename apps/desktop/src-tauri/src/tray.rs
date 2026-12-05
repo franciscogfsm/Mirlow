@@ -2,6 +2,7 @@
 //! closing its window tucks it away here, where it keeps the PC discoverable,
 //! and it comes back with a click or as soon as a device starts mirroring.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -40,16 +41,19 @@ pub fn reveal_window(app: &AppHandle) {
 
 /// Shows the main window as Mirlow opens. The interface does it once it has
 /// something to show; this is for when it never does.
-/// Opened at sign-in, the first call (the interface being ready) is skipped,
-/// so Mirlow waits in the tray; later calls come from a phone connecting.
+/// When starting in the tray, the first call (the interface being ready) is
+/// skipped, so Mirlow waits there; later calls come from a phone connecting.
 #[tauri::command]
 pub fn reveal(app: AppHandle) {
-    static SKIPPED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-    if crate::autostart::launched() && !SKIPPED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+    if START_HIDDEN.swap(false, Ordering::Relaxed) {
         return;
     }
     reveal_window(&app);
 }
+
+/// Set at launch when Mirlow should open in the tray rather than its window:
+/// opened at sign-in, or the user chose to start in the tray.
+pub static START_HIDDEN: AtomicBool = AtomicBool::new(false);
 
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
     // Placeholder text; the interface replaces it with the user's language

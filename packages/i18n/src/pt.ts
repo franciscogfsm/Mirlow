@@ -284,6 +284,10 @@ export const pt: Dictionary = {
         label: "Iniciar com o Windows",
         description: "Abre o Mirlow na área de notificação quando inicia sessão, para o telemóvel encontrar sempre este PC.",
       },
+      startInTray: {
+        label: "Iniciar na área de notificação",
+        description: "Abre o Mirlow na área de notificação em vez da janela. Aparece na mesma quando um telemóvel se liga.",
+      },
       compatibility: {
         label: "Modo de compatibilidade",
         description:

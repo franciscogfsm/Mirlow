@@ -313,6 +313,18 @@ export function SettingsSheet({
       </Row>
 
       <Row
+        label={s.startInTray.label}
+        description={s.startInTray.description}
+        htmlFor="setting-start-in-tray"
+      >
+        <Switch
+          id="setting-start-in-tray"
+          checked={settings.startInTray}
+          onCheckedChange={(startInTray) => onChange({ startInTray })}
+        />
+      </Row>
+
+      <Row
         label={s.compatibility.label}
         description={s.compatibility.description}
         htmlFor="setting-compatibility"

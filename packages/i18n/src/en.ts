@@ -279,6 +279,10 @@ export const en = {
         label: "Start with Windows",
         description: "Open Mirlow in the tray when you sign in, so your phone always finds this PC.",
       },
+      startInTray: {
+        label: "Start in tray",
+        description: "Open Mirlow in the tray instead of its window. It still appears when a phone connects.",
+      },
       compatibility: {
         label: "Compatibility mode",
         description: "Turn on if the picture is black or keeps freezing. Uses a little more power.",

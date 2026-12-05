@@ -26,6 +26,8 @@ pub struct Settings {
     pub android_wifi: bool,
     /// Open Mirlow in the tray when the user signs in to Windows.
     pub start_with_windows: bool,
+    /// Open in the tray, not the window, whenever Mirlow is launched.
+    pub start_in_tray: bool,
 }
 
 impl Default for Settings {
@@ -40,6 +42,7 @@ impl Default for Settings {
             pointer_speed: 5,
             android_wifi: false,
             start_with_windows: false,
+            start_in_tray: false,
         }
     }
 }

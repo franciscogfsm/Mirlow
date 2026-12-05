@@ -410,6 +410,7 @@ pub fn run() {
             let engine_dir = engine::locate(resource_dir.as_deref());
 
             let settings = Arc::new(Mutex::new(Settings::load(&config_dir)));
+            let hidden_start = autostart::launched() || settings.lock().unwrap().start_in_tray;
             // Refreshed each launch, so the entry follows the app if it moves.
             if settings.lock().unwrap().start_with_windows {
                 let _ = autostart::set(true);
@@ -432,11 +433,12 @@ pub fn run() {
             // The interface shows the window when it is ready. Should it
             // never be, the window still appears rather than staying hidden.
             let handle = app.handle().clone();
-            // Opened at sign-in, Mirlow stays in the tray until a phone connects.
-            let launched = autostart::launched();
+            // Opened at sign-in or set to start in the tray, Mirlow stays
+            // there until a phone connects.
+            tray::START_HIDDEN.store(hidden_start, std::sync::atomic::Ordering::Relaxed);
             std::thread::spawn(move || {
                 std::thread::sleep(std::time::Duration::from_secs(5));
-                if launched {
+                if hidden_start {
                     return;
                 }
                 let hidden = handle

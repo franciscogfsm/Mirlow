@@ -58,6 +58,7 @@ export interface Settings {
   androidWifi: boolean;
   /** Open Mirlow in the tray when the user signs in to Windows. */
   startWithWindows: boolean;
+  startInTray: boolean;
 }
 
 /** An Android phone connected over Wi-Fi or USB. Mirrors `scrcpy::Phone`. */
