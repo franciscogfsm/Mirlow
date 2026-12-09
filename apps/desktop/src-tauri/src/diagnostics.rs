@@ -216,32 +216,32 @@ pub fn fix(fixes: &Fixes) -> bool {
             "dism.exe /Online /Add-Capability /CapabilityName:{WIRELESS_DISPLAY} /NoRestart /Quiet"
         ));
     }
-    let parameters = format!(
-        "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {}",
-        encode_command(&script.join("\n"))
-    );
-    run_elevated("powershell.exe", &parameters).is_some()
+    run_elevated_powershell(&script.join("\n")).is_some()
 }
 
-/// PowerShell's -EncodedCommand takes base64 of UTF-16LE, which spares the
-/// script from every layer of quoting between here and there.
-pub(crate) fn encode_command(script: &str) -> String {
-    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let bytes: Vec<u8> = script.encode_utf16().flat_map(u16::to_le_bytes).collect();
-    let mut encoded = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let n = (chunk[0] as u32) << 16
-            | (*chunk.get(1).unwrap_or(&0) as u32) << 8
-            | *chunk.get(2).unwrap_or(&0) as u32;
-        for i in 0..4 {
-            if i <= chunk.len() {
-                encoded.push(ALPHABET[(n >> (18 - 6 * i) & 63) as usize] as char);
-            } else {
-                encoded.push('=');
-            }
+/// Runs a PowerShell script with administrator rights and waits for it.
+/// Plain -Command rather than -EncodedCommand with "-ExecutionPolicy Bypass":
+/// antivirus engines score that pair as malware, and execution policy only
+/// governs script files, never -Command.
+pub(crate) fn run_elevated_powershell(script: &str) -> Option<u32> {
+    run_elevated("powershell.exe", &format!("-NoProfile -NonInteractive -Command {}", quote_arg(script)))
+}
+
+/// Quotes one command-line argument the way Windows programs split them
+/// (CommandLineToArgvW): backslashes are doubled only before a quote.
+pub(crate) fn quote_arg(arg: &str) -> String {
+    let mut quoted = String::from('"');
+    let mut backslashes = 0;
+    for c in arg.chars() {
+        if c == '"' {
+            quoted.push_str(&"\\".repeat(backslashes + 1));
         }
+        backslashes = if c == '\\' { backslashes + 1 } else { 0 };
+        quoted.push(c);
     }
-    encoded
+    quoted.push_str(&"\\".repeat(backslashes));
+    quoted.push('"');
+    quoted
 }
 
 /// Switches the Wi-Fi radio on, if Windows lets apps do that (it does unless
@@ -274,11 +274,26 @@ pub fn turn_on_wifi() {}
 #[cfg(test)]
 mod tests {
     #[test]
-    fn encodes_like_powershell() {
-        // [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes(...))
-        assert_eq!(super::encode_command("ab"), "YQBiAA==");
-        assert_eq!(super::encode_command("abc"), "YQBiAGMA");
-        assert_eq!(super::encode_command("é'"), "6QAnAA==");
+    fn quotes_like_windows() {
+        assert_eq!(super::quote_arg("a b"), r#""a b""#);
+        assert_eq!(super::quote_arg(r#"say "hi""#), r#""say \"hi\"""#);
+        assert_eq!(super::quote_arg(r#"a\"b"#), r#""a\\\"b""#);
+        assert_eq!(super::quote_arg(r"C:\dir\"), r#""C:\dir\\""#);
+    }
+
+    /// The same command line run_elevated_powershell builds, without the
+    /// elevation: PowerShell must get the multi-line script back intact.
+    #[cfg(windows)]
+    #[test]
+    fn powershell_runs_quoted_script() {
+        use std::os::windows::process::CommandExt;
+        let script = "$a = 'C:\\dir\\'\nWrite-Output \"$a|q\"\nexit 3";
+        let output = std::process::Command::new("powershell.exe")
+            .raw_arg(format!("-NoProfile -NonInteractive -Command {}", super::quote_arg(script)))
+            .output()
+            .unwrap();
+        assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), r"C:\dir\|q");
+        assert_eq!(output.status.code(), Some(3));
     }
 }
 

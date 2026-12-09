@@ -215,11 +215,7 @@ pub fn status() -> Status {
 }
 
 fn elevated(script: &str) -> i32 {
-    let parameters = format!(
-        "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {}",
-        crate::diagnostics::encode_command(script)
-    );
-    crate::diagnostics::run_elevated("powershell.exe", &parameters).map_or(1, |code| code as i32)
+    crate::diagnostics::run_elevated_powershell(script).map_or(1, |code| code as i32)
 }
 
 /// The endpoints of the capture interface.

@@ -26,17 +26,9 @@
   Pop $0
   nsExec::Exec 'netsh advfirewall firewall add rule name="Mirlow" dir=in action=allow program="$INSTDIR\scrcpy\adb.exe" enable=yes profile=any description="Lets Mirlow find your Android phone for mirroring over Wi-Fi."'
   Pop $0
-  ; Android phones need Windows' Wireless Display feature, which is not
-  ; installed by default. It comes from Windows Update and can take minutes,
-  ; so it installs in the background and the installer does not wait. Mirlow
-  ; notices when it is done; if it fails, Mirlow offers to try again.
-  ; The installer is 32-bit, and a 32-bit DISM cannot service 64-bit Windows.
-  ${If} ${FileExists} "$WINDIR\Sysnative\dism.exe"
-    StrCpy $0 "$WINDIR\Sysnative\dism.exe"
-  ${Else}
-    StrCpy $0 "$SYSDIR\dism.exe"
-  ${EndIf}
-  ExecShell "open" "$0" "/Online /Add-Capability /CapabilityName:App.WirelessDisplay.Connect~~~~0.0.1.0 /NoRestart /Quiet" SW_HIDE
+  ; Windows' Wireless Display feature, which Android phones need, is not
+  ; installed here: a hidden DISM run from an installer is scored as malware.
+  ; Mirlow offers to install it when an Android phone needs it.
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
