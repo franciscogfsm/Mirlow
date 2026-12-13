@@ -28,6 +28,12 @@ pub struct Settings {
     pub start_with_windows: bool,
     /// Open in the tray, not the window, whenever Mirlow is launched.
     pub start_in_tray: bool,
+    /// Mix the PC's microphone into recordings, for a voice over the phone.
+    pub record_microphone: bool,
+    /// Which microphone, by Windows' id for it; empty for Windows' default.
+    pub microphone: String,
+    /// How loud the microphone is mixed in, as a percentage, 0 to 200.
+    pub microphone_volume: u8,
 }
 
 impl Default for Settings {
@@ -43,6 +49,9 @@ impl Default for Settings {
             android_wifi: false,
             start_with_windows: false,
             start_in_tray: false,
+            record_microphone: false,
+            microphone: String::new(),
+            microphone_volume: 100,
         }
     }
 }
@@ -86,6 +95,7 @@ impl Settings {
             self.language = "system".into();
         }
         self.pointer_speed = self.pointer_speed.clamp(1, 10);
+        self.microphone_volume = self.microphone_volume.min(200);
         self
     }
 

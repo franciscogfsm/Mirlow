@@ -1,6 +1,8 @@
 import type { Guides } from "./index";
 
+import { extras } from "./extras";
 export const pt: Guides = {
+  ...extras("pt"),
   iphone: {
     title: "Como espelhar o ecrã do iPhone no PC com Windows",
     short: "Espelhar o iPhone no PC",
@@ -51,7 +53,7 @@ export const pt: Guides = {
         title: "Para que serve",
         body: [
           "Mostrar fotografias a toda a gente na sala, explicar a alguém como se usa uma aplicação, seguir uma receita ou um treino num ecrã maior, ou simplesmente ler o telemóvel sem o ter na mão.",
-          "O Mirlow mostra o que o telemóvel mostra. Não controla o iPhone a partir do PC: continua a tocar e a escrever no próprio telemóvel.",
+          "Para usar o rato, ative Rato e teclado no Mirlow, emparelhe por Bluetooth e ligue o AssistiveTouch no iPhone.",
         ],
       },
     ],
@@ -112,7 +114,7 @@ export const pt: Guides = {
       {
         title: "Porque é gratuito",
         body: [
-          "O Mirlow é construído sobre o UxPlay, um recetor AirPlay de código aberto, e é ele próprio publicado com a licença GPL-3.0. Não há versão paga, período experimental, marca de água nem publicidade, e a aplicação não faz ligações à internet.",
+          "O Mirlow é construído sobre o UxPlay, um recetor AirPlay de código aberto, e é ele próprio publicado com a licença GPL-3.0. Não há versão paga, período experimental, marca de água nem publicidade.",
         ],
       },
     ],
@@ -123,7 +125,7 @@ export const pt: Guides = {
       },
       {
         q: "É seguro ter um recetor AirPlay a funcionar?",
-        a: "O Mirlow só escuta na sua rede local, não tem conta e não envia nada para a internet. O código-fonte é público e o código de verificação do instalador está publicado, por isso ambos podem ser confirmados.",
+        a: "A projeção é local. O Mirlow procura atualizações no GitHub. Consulte o código e compare o instalador com o SHA-256 publicado.",
       },
       {
         q: "O iPhone e o PC têm de estar na mesma rede Wi-Fi?",
@@ -172,7 +174,7 @@ export const pt: Guides = {
         title: "Para que se costuma usar",
         body: [
           "Pôr apontamentos manuscritos ou um desenho num ecrã maior enquanto trabalha no iPad, mostrar diapositivos ou um documento a uma sala, ou deixar uma turma ou a família ver o que está no tablet.",
-          "A projeção é num só sentido. O PC mostra o ecrã do iPad e continua a usar o iPad com os dedos ou com a caneta; o rato e o teclado do PC não o controlam.",
+          "O AirPlay transmite imagem e som. Desenhe com o Apple Pencil no iPad enquanto o público acompanha no PC.",
         ],
       },
     ],
@@ -507,8 +509,8 @@ export const pt: Guides = {
     short: "Espelhar sem Wi-Fi ou por USB",
     metaTitle: "Espelhar o iPhone no PC sem Wi-Fi ou por USB: o que é possível",
     description:
-      "A projeção do ecrã precisa de uma rede local, não de internet. O que funciona sem Wi-Fi ou sem ligação à internet, e porque é que o cabo USB e o Bluetooth não servem.",
-    lead: "A projeção do ecrã precisa de que o iPhone e o PC estejam na mesma rede local. Não precisa de internet. Essa diferença responde à maior parte das dúvidas sobre espelhar sem Wi-Fi e sobre cabos.",
+      "Use um cabo USB de dados com Dispositivos Apple e Mirlow no Windows ou uma rede local sem internet.",
+    lead: "Para ligar por cabo, configure o iPhone por USB no Mirlow. O AirPlay sem fios precisa de uma rede local comum, mesmo que o router esteja sem internet.",
     sections: [
       {
         title: "Sem internet: sim",
@@ -523,16 +525,16 @@ export const pt: Guides = {
         ],
       },
       {
-        title: "Sem rede nenhuma: não",
+        title: "AirPlay sem fios sem router",
         body: [
-          "O iPhone encontra os recetores procurando na rede a que está ligado. Sem uma rede entre os dois dispositivos, o PC não pode aparecer na lista da Projeção do ecrã.",
+          "Experimente um ponto de acesso privado que permita comunicação entre dispositivos. Se o PC não aparecer, use o método USB abaixo.",
           "Há quem ligue o PC ao Hotspot pessoal do iPhone para criar uma rede só dos dois. Se o telemóvel mostra então o PC na lista depende do telemóvel e da versão do iOS; não garantimos que funcione, e um router é a escolha fiável.",
         ],
       },
       {
-        title: "Com cabo USB: não com o Mirlow",
+        title: "Configurar o iPhone por USB no Windows",
         body: [
-          "O Mirlow recebe o ecrã sem fios, como uma Apple TV, e não projeta por USB. Ligar o iPhone ao PC dá ao Windows acesso às fotografias e carrega o telemóvel, nada mais.",
+          "Instale Dispositivos Apple no Windows. Nas definições do Mirlow abra iPhone por USB. Ligue um cabo de dados, desbloqueie o iPhone, toque em Confiar e autorize o controlador USB do Mirlow. Se apenas carregar, experimente outro cabo de dados e uma porta direta do PC.",
         ],
       },
       {
@@ -580,7 +582,7 @@ export const pt: Guides = {
       {
         title: "Por onde passa a imagem",
         body: [
-          "Do telemóvel para o PC pela sua rede local. Não passa pela internet nem por nenhum servidor. O Mirlow não tem servidores, conta nem estatísticas, e não grava nem guarda o que mostra.",
+          "O AirPlay envia o ecrã diretamente pela rede. No Windows, as capturas e gravações que iniciar ficam no PC. A procura de atualizações no GitHub é independente da projeção.",
         ],
       },
       {
@@ -604,7 +606,7 @@ export const pt: Guides = {
       },
       {
         q: "O próprio Mirlow é seguro de instalar?",
-        a: "O código-fonte é público, a aplicação não faz ligações à internet, e o código de verificação de cada instalador é publicado para poder confirmar que o ficheiro é o genuíno. O instalador ainda não tem assinatura digital, por isso o Windows pode mostrar um aviso ao abri-lo.",
+        a: "O código-fonte é público e o código de verificação de cada instalador é publicado para poder confirmar que o ficheiro é o genuíno. O instalador ainda não tem assinatura digital, por isso o Windows pode mostrar um aviso ao abri-lo.",
       },
       {
         q: "Porque é que o Mirlow precisa de uma permissão na firewall?",
@@ -612,7 +614,7 @@ export const pt: Guides = {
       },
       {
         q: "O Mirlow recolhe algum dado?",
-        a: "Não. Não há para onde os enviar: sem conta, sem telemetria, sem publicidade.",
+        a: "A aplicação não tem telemetria. O GitHub recebe pedidos de atualização. Se enviar uma sugestão, o serviço de contacto recebe a mensagem e dados da aplicação.",
       },
     ],
   },
@@ -646,13 +648,13 @@ export const pt: Guides = {
         title: "Que telemóveis Android funcionam",
         body: [
           "O Mirlow recebe telemóveis Android por Miracast, a norma de ecrã sem fios. Os telemóveis e tablets Samsung Galaxy têm-na com o nome Smart View. Xiaomi, Redmi e Poco, Huawei e Honor, Oppo, Realme, OnePlus, Motorola e muitos outros têm-na como Transmitir, Transmitir ecrã ou Projeção sem fios.",
-          "Os Google Pixel são a principal exceção: só projetam para dispositivos Chromecast e não têm Miracast, por isso não se conseguem ligar ao Mirlow.",
+          "Para Pixel, abra Android por Wi-Fi ou USB no Mirlow. No Android 11 ou posterior, ative Depuração sem fios nas opções de programador na mesma rede Wi-Fi e escolha emparelhar por código QR. Leia o código do Mirlow e clique em Espelhar.",
         ],
       },
       {
         title: "O que o PC precisa",
         body: [
-          "De uma placa Wi-Fi que suporte Miracast. A maioria dos portáteis dos últimos anos tem. Um PC de secretária ligado só por cabo, sem placa Wi-Fi, não consegue receber um telemóvel Android, embora continue a receber um iPhone.",
+          "Para Smart View, use uma placa Wi-Fi com Miracast e instale Ecrã Sem Fios nas funcionalidades opcionais do Windows. Em alternativa, ative a depuração USB, ligue um cabo de dados e autorize o seu PC. Desative a depuração no fim.",
           "Para confirmar, abra um terminal no PC e execute: netsh wlan show drivers. Procure a linha \"Wireless Display Supported: Yes\".",
         ],
       },
@@ -671,11 +673,11 @@ export const pt: Guides = {
       },
       {
         q: "Funciona com um Google Pixel?",
-        a: "Não. Os Pixel não suportam Miracast, que é o que o Mirlow recebe do Android.",
+        a: "Sim, com depuração USB ou depuração sem fios no Android 11 ou posterior. O Pixel não suporta Miracast.",
       },
       {
         q: "O telemóvel e o PC têm de estar no mesmo Wi-Fi?",
-        a: "Não. Um telemóvel Android liga-se diretamente ao PC por Wi-Fi. Basta que os dois tenham o Wi-Fi ligado.",
+        a: "Só para depuração sem fios. O Miracast liga diretamente e o USB usa um cabo.",
       },
       {
         q: "Posso controlar o telemóvel a partir do PC?",

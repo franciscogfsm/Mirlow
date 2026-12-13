@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { release } from "../../packages/i18n/src/release";
 
 // The site is exported as plain static files, so it can be hosted anywhere
 // for free. When it is served from a sub-path (a GitHub Pages project site,
@@ -12,7 +13,7 @@ const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "https://franciscogfsm.github.io");
+    : "https://mirlow.vercel.app");
 
 const config: NextConfig = {
   output: "export",
@@ -20,9 +21,12 @@ const config: NextConfig = {
   basePath,
   env: {
     NEXT_PUBLIC_SITE_URL: siteUrl,
+    NEXT_PUBLIC_EVENTS: process.env.VERCEL_ENV === "production" ? "1" : "",
     // On Vercel the download goes through the site's own /download/ address,
     // which vercel.json forwards to the newest installer.
-    NEXT_PUBLIC_DOWNLOAD_URL: process.env.VERCEL ? `${basePath}/download/` : "",
+    NEXT_PUBLIC_DOWNLOAD_URL: process.env.VERCEL
+      ? `${basePath}/download/${release.dedicatedWebInstaller ? "web/" : ""}`
+      : "",
   },
   images: { unoptimized: true },
   transpilePackages: ["@mirlow/ui", "@mirlow/i18n"],

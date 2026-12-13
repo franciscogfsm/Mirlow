@@ -1,7 +1,7 @@
 import { links, news } from "@mirlow/i18n";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { Coffee, Send, Share2 } from "lucide-react";
+import { Coffee, Send, Share2, Star } from "lucide-react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../lib/i18n";
@@ -12,8 +12,8 @@ import { WELCOME_KEY } from "./WelcomeSheet";
 const VERSION_KEY = "mirlow.lastVersion";
 const SESSIONS_KEY = "mirlow.sessions";
 const ASKED_KEY = "mirlow.askedLove";
-// A new key, so people who saw "on the way to 1,000" get the thank-you once more.
-const SUPPORT_KEY = "mirlow.thanks1000Seen";
+// A new key per milestone, so people who saw the 1,000 note get the 2,000 one too.
+const SUPPORT_KEY = "mirlow.thanks2000Seen";
 /**
  * FormSubmit turns a message typed in the app into an email to this address.
  * It delivers once the address has been activated from the first email
@@ -39,7 +39,7 @@ function write(key: string, value: string) {
 
 let thanksPending: boolean | undefined;
 /**
- * Whether the 1,000 thank-you opens with the app, in place of the welcome and
+ * Whether the milestone thank-you opens with the app, in place of the welcome and
  * what's-new notes. Read once, before the sheet marks itself seen; without
  * storage it never shows, rather than on every launch.
  */
@@ -96,7 +96,7 @@ function SpeedHero({ before, after }: { before: number; after: number }) {
   return (
     <div className="pb-5 pt-1 text-center">
       <p className="text-[12.5px] text-soft">{w.trip}</p>
-      <p className="mt-1 text-[56px] font-semibold leading-none tracking-[-0.05em] tabular-nums">
+      <p className="mt-0.5 text-[40px] font-semibold leading-none tracking-[-0.05em] tabular-nums">
         <motion.span>{shown}</motion.span>
         <span className="ml-1.5 text-[22px] font-medium tracking-normal text-soft">ms</span>
       </p>
@@ -136,7 +136,7 @@ function SpeedHero({ before, after }: { before: number; after: number }) {
 
 /**
  * Once per feature release, after the updater has installed it: what changed,
- * and where to ask for what comes next. While the 1,000 thank-you is up it
+ * and where to ask for what comes next. While the milestone thank-you is up it
  * waits, and comes once that is closed.
  */
 function WhatsNewSheet({ waiting }: { waiting: boolean }) {
@@ -259,18 +259,26 @@ function LoveSheet({ mirroring }: { mirroring: boolean }) {
   );
 }
 
-// About four seconds of bursts around the number, the last ones softer.
+// Twice the 1,000 show for 2,000: about six seconds of bursts, the last ones softer.
 const BURSTS = [
-  { x: 18, y: 42, delay: 0.55 },
-  { x: 82, y: 34, delay: 0.85 },
-  { x: 50, y: 8, delay: 1.2 },
-  { x: 8, y: 18, delay: 1.7 },
-  { x: 92, y: 62, delay: 2.15 },
-  { x: 30, y: 70, delay: 2.6 },
-  { x: 70, y: 12, delay: 3.0 },
-  { x: 86, y: 20, delay: 3.5 },
+  { x: 18, y: 42, delay: 0.45 },
+  { x: 82, y: 34, delay: 0.6 },
+  { x: 50, y: 8, delay: 0.9 },
+  { x: 8, y: 18, delay: 1.15 },
+  { x: 92, y: 62, delay: 1.4 },
+  { x: 30, y: 70, delay: 1.7 },
+  { x: 70, y: 12, delay: 2.0 },
+  { x: 86, y: 20, delay: 2.3 },
+  { x: 14, y: 75, delay: 2.65 },
+  { x: 62, y: 66, delay: 3.0 },
+  { x: 38, y: 14, delay: 3.35 },
+  { x: 95, y: 40, delay: 3.7 },
+  { x: 5, y: 48, delay: 4.1 },
+  { x: 76, y: 72, delay: 4.5 },
+  { x: 24, y: 6, delay: 4.95 },
+  { x: 55, y: 50, delay: 5.4 },
 ];
-const SPARKS = 14;
+const SPARKS = 18;
 
 /** Quiet bursts of dots behind the number, once each time the sheet opens. */
 function Fireworks() {
@@ -290,7 +298,7 @@ function Fireworks() {
               animate={{
                 x: Math.cos(angle) * reach,
                 y: Math.sin(angle) * reach + 12,
-                opacity: [0, b < 4 ? 0.9 : 0.6, 0],
+                opacity: [0, b < 8 ? 0.9 : 0.6, 0],
                 scale: [1.4, 1, 0.3],
               }}
               transition={{ delay: burst.delay, duration: 2, ease: [0.16, 1, 0.3, 1] }}
@@ -358,10 +366,9 @@ export function SupportSheet({ open, onOpenChange }: { open: boolean; onOpenChan
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={s.title} closeLabel={t.settings.close}>
-      <div className="relative pb-4 pt-0 text-center">
+      <div className="relative overflow-x-clip pb-3 pt-0 text-center">
         {!still && <Fireworks />}
-        <p className="text-[12.5px] text-soft">{s.eyebrow}</p>
-        <p className="mt-1 text-[56px] font-semibold leading-none tracking-[-0.05em] tabular-nums">
+        <p className="text-[40px] font-semibold leading-none tracking-[-0.05em] tabular-nums">
           <span className="sr-only">{s.milestone}</span>
           <span aria-hidden="true">
             {Array.from(s.milestone).map((digit, index) => (
@@ -377,23 +384,20 @@ export function SupportSheet({ open, onOpenChange }: { open: boolean; onOpenChan
             ))}
           </span>
         </p>
-        <p className="mt-1.5 text-[14px] font-medium">{s.unit}</p>
+        <p className="mt-1 text-[13px] font-medium">{s.unit}</p>
       </div>
-      <div className="space-y-2 border-t border-line pt-3.5 text-[13.5px] leading-normal text-soft">
+      <div className="space-y-1.5 border-t border-line pt-3 text-[13px] leading-normal text-soft">
         {s.body.map((line) => (
           <p key={line}>{line}</p>
         ))}
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-ink">{t.welcome.signature}</p>
-          <button
-            type="button"
-            onClick={() => void openUrl(links.coffee)}
-            className="flex items-center gap-1.5 text-[12.5px] text-soft transition-colors hover:text-ink"
-          >
-            <Coffee size={13} aria-hidden="true" />
-            {s.coffee}
-          </button>
-        </div>
+      </div>
+      {/* The ask, in its own box so it reads as a choice and not small print. */}
+      <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line py-1.5 pl-3.5 pr-1.5">
+        <p className="text-[13px] font-medium">{s.keepFree}</p>
+        <GlassButton tone="accent" className="shrink-0 whitespace-nowrap" onClick={() => void openUrl(links.coffee)}>
+          <Coffee size={15} aria-hidden="true" />
+          {s.coffee}
+        </GlassButton>
       </div>
       {sent ? (
         <p className="mt-6 text-[14px] font-medium" role="status">
@@ -401,7 +405,7 @@ export function SupportSheet({ open, onOpenChange }: { open: boolean; onOpenChan
         </p>
       ) : (
         <form
-          className="mt-4 space-y-2"
+          className="mt-3 space-y-2"
           onSubmit={(event) => {
             event.preventDefault();
             void send();
@@ -414,14 +418,17 @@ export function SupportSheet({ open, onOpenChange }: { open: boolean; onOpenChan
                 key={starter}
                 type="button"
                 onClick={() => {
-                  setMessage((text) => (text.trim() ? text : `${starter}. `));
+                  // Swaps one untouched starter for another, but never overwrites their own words.
+                  setMessage((text) =>
+                    !text.trim() || s.starters.some((other) => text === `${other}. `) ? `${starter}. ` : text,
+                  );
                   requestAnimationFrame(() => {
                     const box = textbox.current;
                     box?.focus();
                     box?.setSelectionRange(box.value.length, box.value.length);
                   });
                 }}
-                className="rounded-full border border-line px-3 py-1 text-[12.5px] text-soft transition-colors hover:border-line-strong hover:text-ink"
+                className="rounded-full border border-line px-2.5 py-0.5 text-[12px] text-soft transition-colors hover:border-line-strong hover:text-ink"
               >
                 {starter}
               </button>
@@ -432,10 +439,10 @@ export function SupportSheet({ open, onOpenChange }: { open: boolean; onOpenChan
             aria-label={s.placeholder}
             value={message}
             maxLength={4000}
-            rows={2}
+            rows={1}
             placeholder={s.placeholder}
             onChange={(event) => setMessage(event.target.value)}
-            className="block w-full resize-none rounded-xl border border-line-strong bg-raised/60 px-3.5 py-2.5 text-[14px] leading-relaxed outline-none transition-colors placeholder:text-faint focus:border-accent"
+            className="block max-h-28 w-full resize-none rounded-xl field-sizing-content border border-line-strong bg-raised/60 px-3.5 py-2 text-[13.5px] leading-relaxed outline-none transition-colors placeholder:text-faint focus:border-accent"
           />
           {/* Asked only once there is something to reply to, so the box looks like one step. */}
           {message.trim() && (
@@ -460,7 +467,7 @@ export function SupportSheet({ open, onOpenChange }: { open: boolean; onOpenChan
           )}
         </form>
       )}
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         {!sent && (
           <GlassButton tone="accent" disabled={sending || !message.trim()} onClick={() => void send()}>
             <Send size={15} aria-hidden="true" />
@@ -472,6 +479,10 @@ export function SupportSheet({ open, onOpenChange }: { open: boolean; onOpenChan
         >
           <Share2 size={15} aria-hidden="true" />
           {copied ? t.welcome.copied : s.share}
+        </GlassButton>
+        <GlassButton onClick={() => void openUrl(links.repository)}>
+          <Star size={15} aria-hidden="true" />
+          {s.star}
         </GlassButton>
       </div>
     </Sheet>

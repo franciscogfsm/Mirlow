@@ -69,6 +69,11 @@ pub fn start(app: &AppHandle) -> Result<(), String> {
     drop(current);
 
     let (width, height) = fitted(area.2, area.3);
+    let microphone = {
+        let state = app.state::<crate::AppState>();
+        let settings = state.settings.lock().unwrap();
+        settings.record_microphone.then(|| (settings.microphone.clone(), settings.microphone_volume))
+    };
     let app = app.clone();
     let _ = app.emit(EVENT, Recording::Started);
     thread::spawn(move || {
@@ -78,7 +83,8 @@ pub fn start(app: &AppHandle) -> Result<(), String> {
         };
         let result = {
             let _com = platform::Com::new();
-            record(&path, width, height, source, &stop)
+            let microphone = microphone.as_ref().map(|(device, volume)| (device.as_str(), *volume));
+            record(&path, width, height, source, &stop, microphone)
         };
         app.state::<Recorder>().stop.lock().unwrap().take();
         let _ = app.emit(
@@ -94,6 +100,19 @@ pub fn start(app: &AppHandle) -> Result<(), String> {
         );
     });
     Ok(())
+}
+
+/// The microphones a recording can mix in, as Windows' id and its name.
+#[derive(Debug, Clone, Serialize)]
+pub struct Microphone {
+    id: String,
+    name: String,
+}
+
+pub fn microphones() -> Result<Vec<Microphone>, String> {
+    run_with_com(|| {
+        Ok(platform::microphones()?.into_iter().map(|(id, name)| Microphone { id, name }).collect())
+    })
 }
 
 /// Ends the recording; [`EVENT`] tells when it is saved.

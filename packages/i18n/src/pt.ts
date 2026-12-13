@@ -1,3 +1,6 @@
+import { release } from "./release";
+const size = (bytes: number) => (bytes / 1e6).toFixed(1).replace(".", ",");
+
 import type { Dictionary } from "./en";
 
 /** European Portuguese (pt-PT). */
@@ -189,6 +192,14 @@ export const pt: Dictionary = {
         title: "Espelhar um iPhone por cabo USB",
         body: "Ligue o iPhone a este PC, ative o Hotspot pessoal no iPhone e toque em Projeção do ecrã. O cabo passa a ser a rede entre os dois, sem Wi‑Fi pelo meio. O Windows precisa da app Dispositivos Apple (ou do iTunes) para ver o iPhone, e o PC pode usar os seus dados móveis para a internet enquanto estiver ligado.",
       },
+      iphonePointer: {
+        title: "Tornar o ponteiro do iPhone mais visível",
+        body: "Ao controlar um iPhone, o ponteiro que vê é o do próprio iPhone. No iPhone, abra Definições > Acessibilidade > Controlo do ponteiro, desative Ocultar automaticamente o ponteiro e aumente o Tamanho do ponteiro e o Aumentar contraste, ou escolha uma Cor.",
+      },
+      streaming: {
+        title: "Fazer stream do telemóvel com o OBS",
+        body: "No OBS, adicione uma fonte Captura de janela e escolha a janela do Mirlow. O som do telemóvel entra pelo Áudio do ambiente de trabalho. Para a sua voz, adicione uma fonte Captura de entrada de áudio e escolha o microfone; o OBS controla o volume dele à parte. Use auscultadores para o som do telemóvel não chegar ao microfone, e não há eco.",
+      },
       vpn: {
         title: "Desligue qualquer VPN",
         body: "Uma VPN no telemóvel ou no PC pode impedir que se vejam um ao outro.",
@@ -245,12 +256,12 @@ export const pt: Dictionary = {
       },
       support: {
         title: "Obrigado",
-        eyebrow: "Acabámos de passar as",
-        milestone: "1000",
+        milestone: "2000",
         unit: "transferências",
         body: [
-          "O Mirlow passou as 1000 transferências. Sou estudante e faço‑o nos tempos livres, por isso ainda me parece irreal. Obrigado, a sério.",
-          "Se o Mirlow lhe tem sido útil, mandá‑lo a um amigo fazia‑me o dia. E adorava saber o que acha: do que gosta, o que o irrita, ou só um olá. Leio todas as mensagens.",
+          "Sou estudante e faço o Mirlow nos tempos livres, por isso ainda nem acredito. Obrigado pelas mensagens simpáticas, volto muitas vezes a lê‑las para o melhorar.",
+          "O Mirlow vai ser sempre gratuito, mas gostava de o assinar para o Windows deixar de mostrar aquele aviso de vírus, e isso é caro. Seria muito chato ter um pequeno anúncio? Um café, ideias para ganhar dinheiro ou oportunidades de negócio também ajudam.",
+          "Um sonho meu é chegar às 1000 estrelas no GitHub. Se cada pessoa deixar uma, chegamos lá num instante.",
         ],
         placeholder: "Do que gosta? O que falta? Ou só diga olá :)",
         email: "O seu email, se quiser resposta (opcional)",
@@ -259,8 +270,10 @@ export const pt: Dictionary = {
         sent: "Recebi, obrigado! Saber de si significa muito.",
         failed: "Não foi possível enviar. Verifique a internet e tente outra vez, ou escreva‑me para {email}.",
         coffee: "Pagar‑me um café",
-        starters: ["Adoro", "Algo não funciona", "Tenho uma ideia"],
-        share: "Copiar link para partilhar",
+        keepFree: "Apoie o Mirlow",
+        starters: ["Uma ideia", "Adoro", "Ideia para monetizar"],
+        share: "Partilhar",
+        star: "Estrela no GitHub",
         label: "Diga‑me o que acha",
         description: "Opiniões, ideias, ou só um olá. Vem direto para mim.",
         write: "Escrever",
@@ -279,6 +292,13 @@ export const pt: Dictionary = {
       sound: {
         label: "Reproduzir som",
         description: "Ouça o áudio do telemóvel neste PC.",
+      },
+      recordMicrophone: {
+        label: "Gravar microfone",
+        description: "Junte a sua voz às gravações, misturada com o som do telemóvel.",
+        device: "Microfone",
+        default: "Predefinido do Windows",
+        volume: "Volume do microfone",
       },
       startWithWindows: {
         label: "Iniciar com o Windows",
@@ -471,7 +491,7 @@ export const pt: Dictionary = {
     meta: {
       title: "Espelhar o iPhone ou o Android no PC com Windows, grátis | Mirlow",
       description:
-        "Projeção do ecrã gratuita para Windows 10 e 11. Espelhe o iPhone, o iPad ou um telemóvel Android no PC por Wi‑Fi: recetor AirPlay e Miracast num só. Sem aplicação no telemóvel, sem conta, sem cabos.",
+        "Espelhe o iPhone, iPad ou Android no Windows grátis. Use AirPlay, controle o telemóvel por Bluetooth e grave no PC. Também disponível para Linux.",
       ogAlt: "O ecrã de um telemóvel a aparecer num PC com Windows através do Mirlow",
     },
     nav: {
@@ -485,18 +505,18 @@ export const pt: Dictionary = {
     },
     hero: {
       eyebrow: "Grátis · iPhone e Android · Código aberto",
-      titleLine1: "Qualquer telemóvel",
+      titleLine1: "O seu telemóvel",
       titleLine2: "no Windows.",
       titleAccent: "Grátis.",
       badge: "Recetor AirPlay para Windows",
       body: "Toque em Projeção do ecrã no iPhone, ou em Smart View no Android, e o ecrã aparece no PC.",
       cta: "Transferir para Windows — Grátis",
       ctaShort: "Transferir — Grátis",
-      promises: ["100% grátis", "Sem app no telemóvel", "Sem cabos", "Sem conta"],
+      promises: ["100% grátis", "Mediana de 28 ms", "Sem app no telemóvel", "Sem conta"],
       worksWith: "Funciona com",
       devices: ["iPhone", "iPad", "Mac", "Android"],
-      requires: "Windows 10 e 11 · Download de 12 MB",
-      linux: "Também para Linux (.deb)",
+      requires: `Windows 10 ou 11 x64 · ${size(release.windowsBytes)} MB`,
+      linux: `Transferir Mirlow · Linux amd64 (.deb) · ${size(release.linuxBytes)} MB`,
       sceneLabel:
         "Animação: um telemóvel envia o seu ecrã, sem fios, para um PC com Windows, onde aparece na janela do Mirlow.",
       sceneReady: "Pronto para projetar",
@@ -542,23 +562,35 @@ export const pt: Dictionary = {
     },
     features: {
       eyebrow: "O que recebe",
-      title: "Tudo o que precisa. Nada do que não precisa.",
+      title: "Tudo o que precisa. Tudo grátis.",
       items: [
         {
           title: "Projeção sem fios",
-          body: "AirPlay no iPhone, iPad e Mac, Miracast no Android: a projeção do ecrã que o telemóvel já tem. Sem aplicação, sem cabo.",
+          body: "AirPlay no iPhone, iPad e Mac, Miracast no Android: a projeção do ecrã que o telemóvel já tem. Sem aplicação, e também por cabo USB.",
         },
         {
           title: "Com som",
           body: "Ouça o áudio do telemóvel nas colunas do PC, em sintonia com a imagem.",
         },
         {
+          title: "Mediana de 28 ms",
+          body: "Teste com o Mirlow 1.14 num iPhone 16 Pro Max e Windows 11 por Wi-Fi.",
+        },
+        {
+          title: "Controle a partir do PC",
+          body: "Use o rato e o teclado no telemóvel, por Bluetooth.",
+        },
+        {
+          title: "Capturas e gravações",
+          body: "No Windows, guarde uma captura ou use Ctrl+Shift+R para iniciar ou parar a gravação.",
+        },
+        {
           title: "Ecrã inteiro",
-          body: "Uma tecla leva o telemóvel de ponta a ponta. Funciona na vertical e na horizontal.",
+          body: "Uma tecla leva o telemóvel de ponta a ponta, outra encolhe‑o numa mini janela por cima.",
         },
         {
           title: "Privado de raiz",
-          body: "Tudo fica na sua rede. Sem servidores, sem conta, sem rastreio.",
+          body: "A projeção é local. Sem conta nem telemetria na aplicação.",
         },
         {
           title: "Grátis a sério",
@@ -582,8 +614,8 @@ export const pt: Dictionary = {
           action: "Abrir o relatório do VirusTotal",
         },
         {
-          title: "Nada sai da sua rede",
-          body: "O Mirlow não faz ligações à internet. Sem conta, sem estatísticas, sem atualizações descarregadas às escondidas.",
+          title: "Projeção local",
+          body: "O ecrã fica na rede local. A aplicação procura atualizações no GitHub. Sem conta nem telemetria.",
           action: "Ler a nota de privacidade",
         },
       ],
@@ -602,11 +634,11 @@ export const pt: Dictionary = {
         },
         {
           q: "De que preciso?",
-          a: "De um PC com Windows 10 ou 11 (64 bits) e de um iPhone, iPad ou telemóvel Android. O iPhone ou iPad tem de estar na mesma rede do PC, por Wi‑Fi ou por cabo. O telemóvel Android liga‑se diretamente ao PC, por isso o PC precisa de Wi‑Fi.",
+          a: "Windows 10 ou 11 x64. Para AirPlay, ligue ambos à mesma rede. Para iPhone por USB, instale Dispositivos Apple e o controlador do Mirlow. O PC tem de poder funcionar como teclado e rato Bluetooth para controlar o telemóvel.",
         },
         {
           q: "Funciona com Android?",
-          a: "Sim, com telemóveis Android que projetam o ecrã por Miracast: Samsung (Smart View), Xiaomi, Huawei, Oppo, OnePlus e muitos outros. Os Google Pixel não têm Miracast, por isso não conseguem ligar‑se. A placa Wi‑Fi do PC também tem de suportar Miracast, o que acontece na maioria dos portáteis dos últimos anos.",
+          a: "Use Smart View com uma placa compatível com Miracast e o Ecrã Sem Fios do Windows. Para Pixel e outros modelos, use depuração USB ou depuração sem fios no Android 11 ou posterior.",
         },
         {
           q: "É mesmo grátis?",
@@ -622,11 +654,11 @@ export const pt: Dictionary = {
         },
         {
           q: "O meu ecrã passa pela internet?",
-          a: "Não. O telemóvel envia o ecrã diretamente para o PC, pela sua rede local ou por uma ligação Wi‑Fi direta. O Mirlow não tem servidores e não recolhe nada.",
+          a: "Não. O vídeo segue diretamente para o PC. A procura de atualizações e as mensagens que envia usam a internet em separado.",
         },
         {
           q: "Funciona com um Mac? E em Mac ou Linux?",
-          a: "Um Mac pode projetar para o Mirlow tal como um iPhone. A aplicação Mirlow em si existe apenas para Windows.",
+          a: "O Mac pode enviar por AirPlay. O recetor corre em Windows e Linux amd64 (Ubuntu 24.04+, Debian 13, Mint 22). A gravação integrada requer Windows.",
         },
         {
           q: "O Mirlow é da Apple ou da Google?",
@@ -640,7 +672,7 @@ export const pt: Dictionary = {
       body: "Gratuito, privado e pronto em menos de um minuto.",
       cta: "Transferir para Windows — Grátis",
       note: "Windows 10 e 11 · 64 bits",
-      linux: "Também para Linux (.deb)",
+      linux: `Transferir Mirlow · Linux amd64 (.deb) · ${size(release.linuxBytes)} MB`,
     },
     guides: {
       title: "Guias",
@@ -672,12 +704,12 @@ export const pt: Dictionary = {
     },
     privacy: {
       title: "Privacidade",
-      updated: "Última atualização: novembro de 2026",
-      intro: "Em resumo: o Mirlow não recolhe nada sobre si.",
+      updated: "Atualizado em dezembro de 2026",
+      intro: "O ecrã fica na rede local. Veja o que a aplicação e o site enviam pela internet.",
       sections: [
         {
           title: "A aplicação",
-          body: "O Mirlow recebe o ecrã e o som do telemóvel diretamente, pela sua rede local ou por uma ligação Wi‑Fi direta, e mostra‑os no PC. Nada é gravado, guardado ou enviado para outro sítio. A aplicação não tem contas, análises de utilização nem publicidade, e não precisa de internet para funcionar.",
+          body: "O ecrã e o som seguem diretamente para o PC. As capturas e gravações que fizer no Windows ficam guardadas localmente. A aplicação não tem contas, telemetria nem anúncios.",
         },
         {
           title: "Atualizações",
@@ -693,7 +725,7 @@ export const pt: Dictionary = {
         },
         {
           title: "Este website",
-          body: "Este site é um conjunto de páginas estáticas. Não usa cookies nem scripts de rastreio. Guarda a sua escolha de idioma apenas no seu navegador. As transferências são servidas pelo GitHub, que pode registar os pedidos de acordo com a sua própria política de privacidade.",
+          body: "Na Vercel contamos separadamente as visitas de serviços de IA reconhecidos e os cliques nos instaladores. Cada evento indica apenas o serviço ou a plataforma, sem cookies, identificadores ou endereços de origem. Respeitamos Do Not Track e Global Privacy Control. O idioma fica no navegador. A Vercel e o GitHub podem registar pedidos e endereços IP.",
         },
         {
           title: "Dúvidas",

@@ -13,8 +13,5 @@ export const MIRROR_MIN = { width: 290, height: 320 };
 /** Caption height while a picture is showing. The title bar uses this exact height. */
 export const MIRROR_BAR = 34;
 
-/**
- * Hairline around the mirrored picture, on every side. Thin enough to read as
- * the bezel of a current iPhone, and no thicker.
- */
-export const MIRROR_FRAME = 4;
+/** How the bar slides in and out; the picture moves aside on the same curve, in step. */
+export const BAR_MOTION = { duration: 0.42, ease: [0.22, 1, 0.36, 1] as const };

@@ -46,6 +46,9 @@ let settings: Settings = {
   androidWifi: params.has("phones"),
   startWithWindows: false,
   startInTray: false,
+  recordMicrophone: params.has("mic"),
+  microphone: "",
+  microphoneVolume: 100,
 };
 
 // preview.html?phones=Pixel 9,Galaxy S24 shows Android over Wi-Fi on, with those phones ready;
@@ -151,6 +154,11 @@ mockIPC((command, payload) => {
     // &recording=1 shows a recording in progress; &mini=1 is not mocked (it is the window's size).
     case "capture_recording":
       return params.has("recording");
+    case "list_microphones":
+      return [
+        { id: "a", name: "Microphone (USB Headset)" },
+        { id: "b", name: "Microphone Array (Realtek Audio)" },
+      ];
     case "capture_screenshot":
       return "C:\\Users\\Ana\\Pictures\\Mirlow\\Mirlow 2026-11-09 16.40.12.png";
     case "plugin:app|version":
@@ -169,6 +177,7 @@ if (params.has("setup")) requestSetup();
 if (params.has("seen")) {
   localStorage.setItem("mirlow.welcomeSeen", "1");
   localStorage.setItem("mirlow.lastVersion", "0.1.0");
+  localStorage.setItem("mirlow.thanks2000Seen", "1");
 }
 
 createRoot(document.getElementById("root")!).render(

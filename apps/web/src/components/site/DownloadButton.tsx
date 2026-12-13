@@ -2,9 +2,9 @@
 
 import { downloadUrl } from "@/lib/site";
 import { links } from "@mirlow/i18n";
+import { useEffect, useState } from "react";
 import { LiquidGlass } from "@mirlow/ui";
 import { ArrowDown } from "lucide-react";
-import { useEffect, useState } from "react";
 
 /**
  * The one call to action. Solid ink under glass: the only filled control on
@@ -18,17 +18,16 @@ export function DownloadButton({
   size?: "large" | "small";
 }) {
   const large = size === "large";
-  // The page is static, so the Windows installer is the default; Linux
-  // desktops get the .deb once the browser says what it runs on.
-  const [href, setHref] = useState(downloadUrl);
+  const [linux, setLinux] = useState(false);
   useEffect(() => {
-    const agent = navigator.userAgent;
-    if (agent.includes("Linux") && !agent.includes("Android")) setHref(links.downloadLinux);
-  }, []);
+    // Only the compact, platform-neutral navigation button adapts.
+    setLinux(!large && /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent));
+  }, [large]);
   return (
     <LiquidGlass
       as="a"
-      href={href}
+      href={linux ? links.downloadLinux : downloadUrl}
+      aria-label={`${label} · Mirlow ${linux ? "Linux amd64 (.deb)" : large ? "x64 (.exe)" : "Windows x64 (.exe)"}`}
       download
       radius={999}
       bezel={large ? 16 : 11}

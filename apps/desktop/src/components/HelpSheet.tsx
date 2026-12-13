@@ -1,4 +1,4 @@
-import { Globe, Lock, RotateCw, Shield, ShieldCheck, Smartphone, Usb, Wifi, WifiOff } from "lucide-react";
+import { Globe, Lock, MousePointer2, Radio, RotateCw, Shield, ShieldCheck, Smartphone, Usb, Wifi, WifiOff } from "lucide-react";
 import { links } from "@mirlow/i18n";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -174,6 +174,10 @@ export function HelpSheet({
         />
 
         <Item icon={<Usb size={size} />} title={h.iphoneCable.title} body={h.iphoneCable.body} />
+
+        <Item icon={<MousePointer2 size={size} />} title={h.iphonePointer.title} body={h.iphonePointer.body} />
+
+        <Item icon={<Radio size={size} />} title={h.streaming.title} body={h.streaming.body} />
 
         <Item icon={<Lock size={size} />} title={h.vpn.title} body={h.vpn.body} />
 

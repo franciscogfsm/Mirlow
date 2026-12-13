@@ -71,10 +71,20 @@ pub fn record(
     height: u32,
     mut source: impl FnMut() -> Picture,
     stop: &AtomicBool,
+    // Which microphone to mix in (empty for Windows' default) and how loud, in percent.
+    microphone: Option<(&str, u8)>,
 ) -> Result<(), String> {
-    // Without a sound device the recording is silent rather than not made.
-    let mut sound = platform::Loopback::new().ok();
-    let mut encoder = platform::Encoder::new(path, width, height, FPS, sound.is_some())?;
+    // Without a sound device the recording is silent rather than not made; a
+    // microphone that is missing, or that Windows' privacy settings block, is left out the same way.
+    let mut sound: Vec<platform::Sound> = platform::Sound::new(None).ok().into_iter().collect();
+    if let Some((device, volume)) = microphone {
+        if let Ok(mut mic) = platform::Sound::new(Some(device)) {
+            mic.gain = volume as f32 / 100.0;
+            sound.push(mic);
+        }
+    }
+    let mut encoder = platform::Encoder::new(path, width, height, FPS, !sound.is_empty())?;
+    let mut mixed = 0i64;
     let mut grabber = platform::Grabber::new(width as i32, height as i32)?;
     // The recording starts now, once everything is ready: starting the
     // encoder can take a second. Sound played before now is let go.
@@ -98,11 +108,9 @@ pub fn record(
                 frames += 1;
             }
         }
-        if let Some(loopback) = sound.as_mut() {
-            if let Err(error) = loopback.drain(&clock, &mut encoder, false) {
-                failure = Some(error);
-                break;
-            }
+        if let Err(error) = mix(&mut sound, &clock, &mut encoder, &mut mixed, false) {
+            failure = Some(error);
+            break;
         }
         next += interval;
         let wait = next - clock.now();
@@ -112,8 +120,8 @@ pub fn record(
             next = clock.now(); // fell behind: carry on from here, not catch up
         }
     }
-    if let (Some(loopback), None) = (sound.as_mut(), &failure) {
-        failure = loopback.drain(&clock, &mut encoder, true).err();
+    if failure.is_none() {
+        failure = mix(&mut sound, &clock, &mut encoder, &mut mixed, true).err();
     }
     let finished = encoder.finish();
     if let Some(error) = failure {
@@ -124,6 +132,48 @@ pub fn record(
         return Err("The picture was never shown.".into());
     }
     Ok(())
+}
+
+/// Hands the encoder every sound source added together, as far as all of
+/// them have got, so a source that is late never knocks the others out of step.
+fn mix(
+    sources: &mut [platform::Sound],
+    clock: &platform::Clock,
+    encoder: &mut platform::Encoder,
+    written: &mut i64,
+    end: bool,
+) -> Result<(), String> {
+    for source in sources.iter_mut() {
+        source.drain(clock, end)?;
+    }
+    let ready = sources.iter().map(|source| source.ready()).min().unwrap_or(0);
+    if ready == 0 {
+        return Ok(());
+    }
+    let mut samples = sources[0].take(ready);
+    for source in &mut sources[1..] {
+        add(&mut samples, &source.take(ready));
+    }
+    encoder.audio(&samples, *written)?;
+    *written += ready as i64;
+    Ok(())
+}
+
+/// Adds `other` into `into`, clipping at full scale rather than wrapping round.
+fn add(into: &mut [i16], other: &[i16]) {
+    for (a, b) in into.iter_mut().zip(other) {
+        *a = a.saturating_add(*b);
+    }
+}
+
+/// Makes the sound louder or quieter by `gain`, clipping at full scale.
+fn amplify(samples: &mut [i16], gain: f32) {
+    if gain != 1.0 {
+        for sample in samples.iter_mut() {
+            // `as` saturates a float that does not fit.
+            *sample = (*sample as f32 * gain) as i16;
+        }
+    }
 }
 
 #[cfg(windows)]
@@ -144,13 +194,15 @@ pub mod platform {
         WICBitmapEncoderNoCache,
     };
     use windows::Win32::Media::Audio::{
-        eConsole, eRender, IAudioCaptureClient, IAudioClient, IMMDeviceEnumerator, MMDeviceEnumerator,
+        eCapture, eConsole, eRender, IAudioCaptureClient, DEVICE_STATE_ACTIVE, IAudioClient, IMMDeviceEnumerator, MMDeviceEnumerator,
         AUDCLNT_BUFFERFLAGS_SILENT, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM,
         AUDCLNT_STREAMFLAGS_LOOPBACK, AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY, WAVEFORMATEX, WAVE_FORMAT_PCM,
     };
+    use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
     use windows::Win32::Media::MediaFoundation::*;
     use windows::Win32::System::Com::{
-        CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_ALL, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED,
+        CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, CLSCTX_ALL, CLSCTX_INPROC_SERVER,
+        COINIT_MULTITHREADED, STGM_READ,
     };
     use windows::Win32::System::Performance::{QueryPerformanceCounter, QueryPerformanceFrequency};
     use windows::Win32::System::SystemInformation::GetLocalTime;
@@ -368,23 +420,61 @@ pub mod platform {
         Ok(())
     }
 
-    /// The PC's sound as it plays, as 48 kHz 16-bit stereo.
-    pub struct Loopback {
+    /// The PC's sound as it plays, or the microphone, as 48 kHz 16-bit
+    /// stereo, held until [`super::mix`] takes it.
+    pub struct Sound {
         client: IAudioClient,
         capture: IAudioCaptureClient,
-        /// Sample frames handed to the encoder so far.
-        written: i64,
+        /// Sample frames since recording began, taken already or in `held`.
+        heard: i64,
+        held: Vec<i16>,
+        /// How much louder (above 1) or quieter it is held than it was heard.
+        pub gain: f32,
     }
 
     pub const RATE: i64 = 48_000;
     const CHANNELS: usize = 2;
 
-    impl Loopback {
-        pub fn new() -> Result<Self, String> {
+    /// The microphones plugged in, as Windows' id and the name it shows.
+    pub fn microphones() -> Result<Vec<(String, String)>, String> {
+        unsafe {
+            let devices: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL).map_err(error)?;
+            let all = devices.EnumAudioEndpoints(eCapture, DEVICE_STATE_ACTIVE).map_err(error)?;
+            let mut found = Vec::new();
+            for index in 0..all.GetCount().map_err(error)? {
+                let device = all.Item(index).map_err(error)?;
+                let raw = device.GetId().map_err(error)?;
+                let id = raw.to_string().unwrap_or_default();
+                CoTaskMemFree(Some(raw.0 as *const _));
+                let name = device
+                    .OpenPropertyStore(STGM_READ)
+                    .and_then(|store| store.GetValue(&PKEY_Device_FriendlyName))
+                    .map(|value| value.to_string())
+                    .unwrap_or_default();
+                found.push((id, name));
+            }
+            Ok(found)
+        }
+    }
+
+    impl Sound {
+        /// The PC's own sound with `None`; otherwise the microphone with that
+        /// id, or Windows' default one if the id is empty or it is unplugged.
+        pub fn new(microphone: Option<&str>) -> Result<Self, String> {
             unsafe {
                 let devices: IMMDeviceEnumerator =
                     CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL).map_err(error)?;
-                let device = devices.GetDefaultAudioEndpoint(eRender, eConsole).map_err(error)?;
+                let chosen = microphone
+                    .filter(|id| !id.is_empty())
+                    .and_then(|id| devices.GetDevice(&HSTRING::from(id)).ok());
+                let device = match chosen {
+                    Some(device) => device,
+                    None => {
+                        let flow = if microphone.is_some() { eCapture } else { eRender };
+                        devices.GetDefaultAudioEndpoint(flow, eConsole).map_err(error)?
+                    }
+                };
+                let microphone = microphone.is_some();
                 let client: IAudioClient = device.Activate(CLSCTX_ALL, None).map_err(error)?;
                 let format = WAVEFORMATEX {
                     wFormatTag: WAVE_FORMAT_PCM as u16,
@@ -395,13 +485,12 @@ pub mod platform {
                     wBitsPerSample: 16,
                     cbSize: 0,
                 };
-                // Windows converts from whatever the output plays at.
+                // Windows converts from whatever the device runs at, a mono microphone included.
+                let loopback = if microphone { 0 } else { AUDCLNT_STREAMFLAGS_LOOPBACK };
                 client
                     .Initialize(
                         AUDCLNT_SHAREMODE_SHARED,
-                        AUDCLNT_STREAMFLAGS_LOOPBACK
-                            | AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM
-                            | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY,
+                        loopback | AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY,
                         10_000_000,
                         0,
                         &format,
@@ -410,15 +499,15 @@ pub mod platform {
                     .map_err(error)?;
                 let capture: IAudioCaptureClient = client.GetService().map_err(error)?;
                 client.Start().map_err(error)?;
-                Ok(Self { client, capture, written: 0 })
+                Ok(Self { client, capture, heard: 0, held: Vec::new(), gain: 1.0 })
             }
         }
 
-        /// Hands what has been played since the last call to the encoder, at
-        /// the moment it was played. Nothing at all is played while the PC is
-        /// quiet, so that is filled with silence, up to a moment ago (or up to
-        /// now, at the `end`), so the sound never lags the picture.
-        pub fn drain(&mut self, clock: &Clock, encoder: &mut Encoder, end: bool) -> Result<(), String> {
+        /// Holds what has been heard since the last call, at the moment it was
+        /// heard. Nothing at all comes while the PC is quiet, so that is filled
+        /// with silence, up to a moment ago (or up to now, at the `end`), so
+        /// the sound never lags the picture.
+        pub fn drain(&mut self, clock: &Clock, end: bool) -> Result<(), String> {
             loop {
                 let pending = unsafe { self.capture.GetNextPacketSize() }.map_err(error)?;
                 if pending == 0 {
@@ -431,37 +520,46 @@ pub mod platform {
                 unsafe { self.capture.GetBuffer(&mut data, &mut count, &mut flags, None, Some(&mut position)) }
                     .map_err(error)?;
                 let at = clock.since_start(position) * RATE / 10_000_000;
-                let samples = if flags & AUDCLNT_BUFFERFLAGS_SILENT.0 as u32 != 0 || data.is_null() {
+                let mut samples = if flags & AUDCLNT_BUFFERFLAGS_SILENT.0 as u32 != 0 || data.is_null() {
                     vec![0i16; count as usize * CHANNELS]
                 } else {
                     // SAFETY: the packet holds `count` frames in the format asked for.
                     unsafe { std::slice::from_raw_parts(data as *const i16, count as usize * CHANNELS) }.to_vec()
                 };
                 unsafe { self.capture.ReleaseBuffer(count) }.map_err(error)?;
-                // Played before recording began.
+                // Heard before recording began.
                 if at + count as i64 <= 0 {
                     continue;
                 }
-                self.silence_until(at, encoder)?;
-                encoder.audio(&samples, self.written)?;
-                self.written += count as i64;
+                self.silence_until(at);
+                super::amplify(&mut samples, self.gain);
+                self.held.extend_from_slice(&samples);
+                self.heard += count as i64;
             }
             let margin = if end { 0 } else { RATE / 5 };
-            self.silence_until(clock.now() * RATE / 10_000_000 - margin, encoder)
+            self.silence_until(clock.now() * RATE / 10_000_000 - margin);
+            Ok(())
         }
 
-        fn silence_until(&mut self, frame: i64, encoder: &mut Encoder) -> Result<(), String> {
+        fn silence_until(&mut self, frame: i64) {
             // A little ahead is let be; it is the sound card's timing, not a gap.
-            while frame - self.written > RATE / 100 {
-                let count = (frame - self.written).min(RATE / 10);
-                encoder.audio(&vec![0i16; count as usize * CHANNELS], self.written)?;
-                self.written += count;
+            if frame - self.heard > RATE / 100 {
+                self.held.resize(self.held.len() + (frame - self.heard) as usize * CHANNELS, 0);
+                self.heard = frame;
             }
-            Ok(())
+        }
+
+        /// Sample frames waiting to be taken.
+        pub fn ready(&self) -> usize {
+            self.held.len() / CHANNELS
+        }
+
+        pub fn take(&mut self, frames: usize) -> Vec<i16> {
+            self.held.drain(..frames * CHANNELS).collect()
         }
     }
 
-    impl Drop for Loopback {
+    impl Drop for Sound {
         fn drop(&mut self) {
             let _ = unsafe { self.client.Stop() };
         }
@@ -652,13 +750,24 @@ pub mod platform {
     pub fn save_png(_path: &Path, _width: u32, _height: u32, _pixels: &[u8]) -> Result<(), String> {
         Err("Not supported here.".into())
     }
-    pub struct Loopback;
-    impl Loopback {
-        pub fn new() -> Result<Self, String> {
+    pub fn microphones() -> Result<Vec<(String, String)>, String> {
+        Ok(Vec::new())
+    }
+    pub struct Sound {
+        pub gain: f32,
+    }
+    impl Sound {
+        pub fn new(_microphone: Option<&str>) -> Result<Self, String> {
             Err("Not supported here.".into())
         }
-        pub fn drain(&mut self, _clock: &Clock, _encoder: &mut Encoder, _end: bool) -> Result<(), String> {
+        pub fn drain(&mut self, _clock: &Clock, _end: bool) -> Result<(), String> {
             Ok(())
+        }
+        pub fn ready(&self) -> usize {
+            0
+        }
+        pub fn take(&mut self, _frames: usize) -> Vec<i16> {
+            Vec::new()
         }
     }
     pub struct Encoder;
@@ -667,6 +776,9 @@ pub mod platform {
             Err("Not supported here.".into())
         }
         pub fn video(&mut self, _pixels: &[u8], _time: i64, _duration: i64) -> Result<(), String> {
+            Ok(())
+        }
+        pub fn audio(&mut self, _samples: &[i16], _at: i64) -> Result<(), String> {
             Ok(())
         }
         pub fn finish(self) -> Result<(), String> {
@@ -890,13 +1002,13 @@ mod tests {
         };
         let stop = AtomicBool::new(false);
         let (width, height) = fitted(400, 300);
-        record(&path, width, height, source, &stop).unwrap();
+        record(&path, width, height, source, &stop, Some(("", 100))).unwrap();
         unsafe { DestroyWindow(shown).unwrap() };
         let (seconds, subtypes) = probe(&path);
         assert!((seconds - 1.2).abs() < 0.3, "lasts {seconds} s");
         assert!(subtypes.contains(&MFVideoFormat_H264), "{subtypes:?}");
         // Only when this PC has a sound output to record from.
-        if platform::Loopback::new().is_ok() {
+        if platform::Sound::new(None).is_ok() {
             assert!(subtypes.contains(&MFAudioFormat_AAC), "{subtypes:?}");
         }
         let _ = std::fs::remove_file(&path);
@@ -927,6 +1039,22 @@ mod tests {
             assert_eq!((width, height), (64, 48));
         }
         let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn mixes_sound_without_wrapping_round() {
+        let mut into = [1000, 30_000, -30_000];
+        add(&mut into, &[-500, 10_000, -10_000]);
+        assert_eq!(into, [500, i16::MAX, i16::MIN]);
+    }
+
+    #[test]
+    fn turns_the_microphone_up_and_down_without_wrapping_round() {
+        let mut samples = [1000, -1000, 20_000, -20_000];
+        amplify(&mut samples, 2.0);
+        assert_eq!(samples, [2000, -2000, i16::MAX, i16::MIN]);
+        amplify(&mut samples, 0.0);
+        assert_eq!(samples, [0; 4]);
     }
 
     #[test]

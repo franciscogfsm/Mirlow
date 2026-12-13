@@ -300,6 +300,11 @@ fn capture_record(recording: bool, app: AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
+async fn list_microphones() -> Result<Vec<capture::Microphone>, String> {
+    capture::microphones()
+}
+
+#[tauri::command]
 fn capture_recording(app: AppHandle) -> bool {
     capture::recording(&app)
 }
@@ -397,6 +402,7 @@ pub fn run() {
             capture_screenshot,
             capture_record,
             capture_recording,
+            list_microphones,
             tray::set_tray_text,
             tray::reveal,
             updater::check_update,

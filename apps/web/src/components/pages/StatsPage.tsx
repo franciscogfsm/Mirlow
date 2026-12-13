@@ -11,7 +11,8 @@ const source = "https://raw.githubusercontent.com/franciscogfsm/Mirlow/stats-dat
 
 const api = "https://api.github.com/repos/franciscogfsm/Mirlow";
 // What people download. Updates fetch separate copies (Mirlow-Update-*), which are not counted.
-const installers = ["Mirlow-Setup-x64.exe", "Mirlow-amd64.deb"];
+// Mirlow-Setup.exe is the website's own copy, so its count is the downloads made from the site.
+const installers = ["Mirlow-Setup-x64.exe", "Mirlow-Setup.exe", "Mirlow-amd64.deb"];
 type ApiRelease = {
   tag_name: string;
   published_at: string | null;
@@ -33,6 +34,8 @@ type Stats = {
   updated: string;
   stars: number;
   downloads: number;
+  /** Of those, the ones made from the website's button. */
+  fromSite?: number;
   releases: { version: string; published: string | null; downloads: number }[];
   history: { date: string; downloads: number; stars: number }[];
   ideas: List;
@@ -186,6 +189,10 @@ export function StatsPage() {
         .reduce((sum, asset) => sum + asset.download_count, 0),
             }));
           stats.downloads = stats.releases.reduce((sum, each) => sum + each.downloads, 0);
+          stats.fromSite = releases
+            .flatMap((each) => each.assets)
+            .filter((asset) => asset.name === "Mirlow-Setup.exe")
+            .reduce((sum, asset) => sum + asset.download_count, 0);
         }
         if (repo) stats.stars = repo.stargazers_count;
         const today = new Date().toISOString().slice(0, 10);
@@ -225,6 +232,11 @@ export function StatsPage() {
       >
         {stats ? number(stats.downloads) : "—"}
       </p>
+      {stats?.fromSite !== undefined && (
+        <p className="mt-4 text-[14px] text-soft tabular-nums">
+          {number(stats.fromSite)} via dedicated web installer · {number(stats.downloads - stats.fromSite)} via shared assets
+        </p>
+      )}
 
       {state.status === "error" && (
         <p className="mt-8 text-[15px] leading-relaxed text-soft">

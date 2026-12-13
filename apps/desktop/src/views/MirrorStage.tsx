@@ -1,14 +1,15 @@
 import { EyeOff, Lock, Pause } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, animate, motion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api, type Rect, type VideoSize } from "../lib/api";
-import { MIRROR_FRAME } from "../lib/frame";
+import { BAR_MOTION, MIRROR_BAR } from "../lib/frame";
 import { useI18n } from "../lib/i18n";
 import { pointerScale, useRemoteControl } from "../lib/useRemoteControl";
 
 /** Space kept clear at the top of a full-screen stage while the controls show. */
 const CONTROLS_HEIGHT = 56;
-const WINDOWED_RADIUS = 20;
+// The same as the corners Windows 11 gives the window, so the picture fills them with no dark wedges.
+const WINDOWED_RADIUS = 8;
 /**
  * How long a picture that comes back stays covered. The first frame shown on
  * waking can still be the one from before the pause; by now a fresh one has
@@ -212,23 +213,33 @@ export function MirrorStage({
     return () => window.clearTimeout(timer);
   }, []);
 
-  let picture: Box | null = null;
-  if (area && area.width > 0 && area.height > 0) {
-    const frame = fullscreen ? 0 : MIRROR_FRAME;
-    const usable: Box = {
-      left: area.left + frame,
-      top: area.top + frame,
-      width: area.width - frame * 2,
-      height: area.height - frame * 2,
-    };
-    picture = fit(usable, aspect);
-    if (fullscreen && controlsVisible && picture.top < CONTROLS_HEIGHT) {
-      picture = fit(
-        { ...usable, top: usable.top + CONTROLS_HEIGHT, height: usable.height - CONTROLS_HEIGHT },
-        aspect,
-      );
-    }
-  }
+  // The bar cannot sit over the native picture, so the picture makes way
+  // while it shows, gliding aside in step with it rather than jumping.
+  const bar = fullscreen ? CONTROLS_HEIGHT : MIRROR_BAR;
+  let whole = area && area.width > 0 && area.height > 0 ? fit(area, aspect) : null;
+  // A window sized to the picture still lands a pixel or two off it once Windows
+  // rounds it to whole pixels; filling it is invisible, a black hairline is not.
+  if (area && whole && !fullscreen && area.width - whole.width <= 4 && area.height - whole.height <= 4) whole = area;
+  const wanted = whole && controlsVisible && whole.top < bar ? bar : 0;
+  const [inset, setInset] = useState(wanted);
+  const insetRef = useRef(inset);
+  useEffect(() => {
+    const run = animate(insetRef.current, wanted, {
+      ...BAR_MOTION,
+      onUpdate: (value) => {
+        insetRef.current = value;
+        setInset(value);
+      },
+    });
+    return () => run.stop();
+  }, [wanted]);
+
+  const picture: Box | null =
+    area && whole
+      ? inset > 0.5
+        ? fit({ ...area, top: area.top + inset, height: area.height - inset }, aspect)
+        : whole
+      : null;
 
   const { captured, capture } = useRemoteControl(
     pictureRef,

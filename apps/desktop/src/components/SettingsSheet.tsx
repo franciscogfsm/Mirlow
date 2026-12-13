@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import {
   api,
   type LanguageSetting,
+  type Microphone,
   type RemoteStatus,
   type Settings,
   type Support,
@@ -16,6 +17,80 @@ import { AndroidWifiSetting } from "./AndroidWifi";
 import { IphoneUsbSetting } from "./IphoneUsb";
 import { GlassButton, Segmented, Switch } from "./controls";
 import { Sheet } from "./Sheet";
+
+/** Whether recordings mix in a microphone, which one, and how loud. */
+function MicrophoneSetting({
+  settings,
+  onChange,
+}: {
+  settings: Settings;
+  onChange: (patch: Partial<Settings>) => void;
+}) {
+  const s = useI18n().t.settings.recordMicrophone;
+  const [microphones, setMicrophones] = useState<Microphone[]>([]);
+  // Listed afresh each time it is switched on, so a headset plugged in since shows up.
+  useEffect(() => {
+    if (settings.recordMicrophone) void api.listMicrophones().then(setMicrophones, () => setMicrophones([]));
+  }, [settings.recordMicrophone]);
+
+  return (
+    <div className="border-b border-line py-4">
+      <div className="flex items-center justify-between gap-5">
+        <div className="min-w-0">
+          <label htmlFor="setting-record-microphone" className="block text-[14px] font-medium">
+            {s.label}
+          </label>
+          <p className="mt-0.5 text-[12.5px] leading-snug text-soft">{s.description}</p>
+        </div>
+        <Switch
+          id="setting-record-microphone"
+          checked={settings.recordMicrophone}
+          onCheckedChange={(recordMicrophone) => onChange({ recordMicrophone })}
+        />
+      </div>
+      {settings.recordMicrophone && (
+        <div className="mt-4 space-y-4">
+          <div>
+            <label htmlFor="setting-microphone" className="block text-[13px] font-medium">
+              {s.device}
+            </label>
+            <select
+              id="setting-microphone"
+              value={settings.microphone}
+              onChange={(event) => onChange({ microphone: event.target.value })}
+              className="mt-2 w-full cursor-pointer truncate rounded-lg border border-line bg-transparent px-3 py-2 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <option value="">{s.default}</option>
+              {microphones.map((microphone) => (
+                <option key={microphone.id} value={microphone.id}>
+                  {microphone.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="setting-microphone-volume" className="block text-[13px] font-medium">
+              {s.volume}
+            </label>
+            <div className="mt-2 flex items-center gap-3 text-[11.5px] text-faint">
+              <input
+                id="setting-microphone-volume"
+                type="range"
+                min={0}
+                max={200}
+                step={5}
+                value={settings.microphoneVolume}
+                onChange={(event) => onChange({ microphoneVolume: Number(event.target.value) })}
+                className="h-1.5 min-w-0 flex-1 cursor-pointer accent-accent"
+              />
+              <span className="w-9 text-right tabular-nums">{settings.microphoneVolume}%</span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function Row({
   label,
@@ -299,6 +374,8 @@ export function SettingsSheet({
           onCheckedChange={(sound) => onChange({ sound })}
         />
       </Row>
+
+      <MicrophoneSetting settings={settings} onChange={onChange} />
 
       <Row
         label={s.startWithWindows.label}

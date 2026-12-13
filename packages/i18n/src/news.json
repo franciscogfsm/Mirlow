@@ -1,13 +1,21 @@
 {
-  "version": "1.15",
+  "version": "1.16",
   "en": [
-    "Cast YouTube videos from your iPhone to your PC. In the YouTube app, tap the cast button and choose this PC under AirPlay. Videos play in Full HD, and you can change the quality from your phone.",
-    "Start with Windows: a new setting opens Mirlow in the tray when you sign in, so your phone always finds this PC.",
-    "If the picture goes black in Netflix, Disney+ or a similar app, Mirlow now tells you why: those apps hide their video from screen sharing."
+    "A cleaner window: while mirroring, Mirlow shows only your phone's screen, with no border. The buttons appear when your mouse is over the window and slip away when it leaves.",
+    "Record your voice: turn on Record microphone in Settings, pick which mic to use and set its volume. Your recordings mix it with the phone's sound.",
+    "An iPhone turned on its side now fills the window, without black bars down both sides.",
+    "Mirror an iPhone over its USB cable: plug it in and turn on iPhone over USB in Settings. No Wi‑Fi needed.",
+    "Start in tray: a new setting opens Mirlow in the tray instead of its window. It still appears as soon as a phone connects.",
+    "Can't see the iPhone's pointer while you control it? Help now shows how to make it bigger and keep it from hiding.",
+    "Streaming? Help now shows how to bring Mirlow, the phone's sound and your mic into OBS, without echo."
   ],
   "pt": [
-    "Envie vídeos do YouTube do iPhone para o PC. Na app do YouTube, toque no botão de transmitir e escolha este PC em AirPlay. Os vídeos passam em Full HD, e pode mudar a qualidade no telemóvel.",
-    "Iniciar com o Windows: uma nova definição abre o Mirlow na barra de tarefas quando inicia sessão, para o telemóvel encontrar sempre este PC.",
-    "Se a imagem ficar preta na Netflix, no Disney+ ou numa app parecida, o Mirlow explica porquê: essas apps escondem o vídeo da partilha de ecrã."
+    "Uma janela mais limpa: ao espelhar, o Mirlow mostra só o ecrã do telemóvel, sem margens. Os botões aparecem quando o rato está sobre a janela e desaparecem quando sai.",
+    "Grave a sua voz: ative Gravar microfone nas Definições, escolha o microfone e ajuste o volume. As gravações juntam‑no ao som do telemóvel.",
+    "Um iPhone na horizontal agora preenche a janela, sem barras pretas dos lados.",
+    "Espelhe um iPhone pelo cabo USB: ligue‑o e ative iPhone por USB nas Definições. Sem precisar de Wi‑Fi.",
+    "Iniciar na área de notificação: uma nova definição abre o Mirlow na área de notificação em vez da janela. Aparece na mesma assim que um telemóvel se liga.",
+    "Não vê o ponteiro do iPhone enquanto o controla? A Ajuda mostra agora como o aumentar e impedir que se esconda.",
+    "Faz streams? A Ajuda mostra agora como levar o Mirlow, o som do telemóvel e o seu microfone para o OBS, sem eco."
   ]
 }

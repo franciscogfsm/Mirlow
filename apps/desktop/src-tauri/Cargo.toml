@@ -1,6 +1,6 @@
 [package]
 name = "mirlow"
-version = "1.15.1"
+version = "1.16.0"
 description = "Mirror your iPhone to Windows. For free."
 authors = ["Mirlow contributors"]
 license = "GPL-3.0-or-later"
@@ -46,7 +46,9 @@ windows = { version = "0.61", features = [
   "Media_Miracast",
   "Media_Playback",
   "Win32_Media",
+  "Win32_Devices_FunctionDiscovery",
   "Win32_Media_Audio",
+  "Win32_UI_Shell_PropertiesSystem",
   "Win32_Media_MediaFoundation",
   "Win32_Storage_Xps",
   "Win32_Graphics_Imaging",

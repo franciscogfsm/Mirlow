@@ -3,10 +3,11 @@ import { guideIds, guideSlugs, guidesSegment, type GuideId } from "@/content/gui
 
 /** Public address of the site, without a trailing slash. Used for absolute links in metadata. */
 export const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://franciscogfsm.github.io"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://mirlow.vercel.app"
 ).replace(/\/$/, "");
 
 export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+export const canonicalBase = process.env.NEXT_PUBLIC_CANONICAL_BASE ?? basePath;
 
 /**
  * Where the download button points. On Vercel it is an address on the site
@@ -45,7 +46,7 @@ export function pagePath(locale: Locale, page: PageId = "home"): string {
 
 /** The full public address of a page. */
 export function pageUrl(locale: Locale, page: PageId = "home"): string {
-  return `${siteUrl}${basePath}${pagePath(locale, page)}`;
+  return `${siteUrl}${canonicalBase}${pagePath(locale, page)}`;
 }
 
 /**

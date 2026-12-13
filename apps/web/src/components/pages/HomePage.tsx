@@ -14,7 +14,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       <Stage
         cue={t.hero.scroll}
         chapters={[
-          { id: "how", label: t.nav.how, node: <HeroChapter t={t.hero} how={t.how} /> },
+          { id: "how", label: t.nav.how, node: <HeroChapter locale={locale} t={t.hero} how={t.how} /> },
           { id: "features", label: t.nav.features, node: <FeaturesChapter t={t.features} /> },
           { id: "trust", label: t.trust.eyebrow, node: <TrustChapter t={t.trust} locale={locale} /> },
           { id: "faq", label: t.nav.faq, node: <FaqChapter t={t.faq} /> },

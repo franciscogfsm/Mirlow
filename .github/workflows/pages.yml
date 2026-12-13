@@ -39,7 +39,9 @@ jobs:
         env:
           # A project site is served from https://<user>.github.io/<repo>/;
           # a custom domain or user site has an empty base path.
-          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.origin }}
+          # Keep the mirror navigable but consolidate indexing on production.
+          NEXT_PUBLIC_SITE_URL: https://mirlow.vercel.app
+          NEXT_PUBLIC_CANONICAL_BASE: ""
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v3
         with:

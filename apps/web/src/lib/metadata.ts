@@ -1,7 +1,7 @@
 import { getDictionary, locales, type Locale } from "@mirlow/i18n";
 import type { Metadata } from "next";
 import { getGuide } from "@/content/guides";
-import { asset, languageAlternates, pageUrl, siteUrl, type PageId } from "./site";
+import { asset, languageAlternates, pageUrl, type PageId } from "./site";
 
 const openGraphLocales: Record<Locale, string> = { en: "en_GB", pt: "pt_PT" };
 
@@ -39,7 +39,7 @@ export function buildMetadata(locale: Locale, page: PageId): Metadata {
   const site = getDictionary(locale).site;
   const { title, description } = describePage(locale, page);
   const url = pageUrl(locale, page);
-  const image = `${siteUrl}${asset("/og.png")}`;
+  const image = `${pageUrl("en")}og.png`;
   const fixed =
     page === "home" ||
     page === "privacy" ||

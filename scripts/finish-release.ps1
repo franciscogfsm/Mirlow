@@ -3,6 +3,8 @@
 # since signing changes the file). Writes:
 #   Mirlow-Update-x64.exe       the same installer, for the updater (kept apart so
 #                               updates do not count as downloads)
+#   Mirlow-Setup.exe            the same installer, for the website's button (so
+#                               the site's downloads are counted apart)
 #   Mirlow-Update-amd64.deb     the same for the Linux package, if
 #                               scripts\build-linux.ps1 made one
 #   latest.json                 what the app's updater reads: the newest version
@@ -51,6 +53,9 @@ $signature = Get-UpdateSignature $installer
 # count of Mirlow-Setup-x64.exe is only people downloading it, not updates.
 # Same bytes, so the same updater signature.
 Copy-Item $installer (Join-Path $release 'Mirlow-Update-x64.exe') -Force
+# The website's download button gets a copy of its own too, so GitHub counts
+# downloads from the site (Mirlow-Setup.exe) apart from those from GitHub.
+Copy-Item $installer (Join-Path $release 'Mirlow-Setup.exe') -Force
 
 # The updater's manifest, pointing at that copy.
 $manifest = [ordered]@{
@@ -90,6 +95,9 @@ $releaseInfo = @(
     '// checksum and links to the VirusTotal report for it, so publish the site'
     '// together with the installer this was generated from.'
     'export const release = {'
+    '  dedicatedWebInstaller: true,'
+    "  windowsBytes: $((Get-Item $installer).Length),"
+    "  linuxBytes: $(if (Test-Path $deb) { (Get-Item $deb).Length } else { 0 }),"
     "  version: `"$version`","
     "  sha256: `"$hash`","
     '} as const;'

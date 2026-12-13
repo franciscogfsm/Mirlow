@@ -1,6 +1,8 @@
 import type { Guides } from "./index";
 
+import { extras } from "./extras";
 export const en: Guides = {
+  ...extras("en"),
   iphone: {
     title: "How to mirror your iPhone to a Windows PC",
     short: "Mirror an iPhone to a PC",
@@ -51,7 +53,7 @@ export const en: Guides = {
         title: "What it is good for",
         body: [
           "Showing photos to a room, walking someone through an app, following a recipe or a workout on a bigger screen, or simply reading your phone without holding it.",
-          "Mirlow shows what the phone shows. It does not control the iPhone from the PC: you still tap and type on the phone itself.",
+          "For hands-free input, enable Mouse and keyboard in Mirlow, pair over Bluetooth and switch on AssistiveTouch on the iPhone.",
         ],
       },
     ],
@@ -112,7 +114,7 @@ export const en: Guides = {
       {
         title: "Why it is free",
         body: [
-          "Mirlow is built on UxPlay, an open-source AirPlay receiver, and is itself published under the GPL-3.0 licence. There is no paid tier, no trial period, no watermark and no advertising, and the app makes no internet connections.",
+          "Mirlow is built on UxPlay, an open-source AirPlay receiver, and is itself published under the GPL-3.0 licence. There is no paid tier, no trial period, no watermark and no advertising.",
         ],
       },
     ],
@@ -123,7 +125,7 @@ export const en: Guides = {
       },
       {
         q: "Is an AirPlay receiver safe to run?",
-        a: "Mirlow only listens on your local network, has no account and sends nothing to the internet. Its source code is public and the installer's checksum is published, so both can be checked.",
+        a: "The screen stays local. Mirlow checks GitHub for updates. Check the source and compare your installer with the published SHA-256.",
       },
       {
         q: "Do the iPhone and the PC have to be on the same Wi-Fi?",
@@ -172,7 +174,7 @@ export const en: Guides = {
         title: "Things people use it for",
         body: [
           "Putting handwritten notes or a drawing on a larger screen while you work on the iPad, showing slides or a document to a room, or letting a class or a family see what is on the tablet.",
-          "Mirroring is one-way. The PC shows the iPad's screen, and you keep using the iPad by touch or with a pencil; the PC's mouse and keyboard do not control it.",
+          "AirPlay carries picture and sound. Keep drawing with Apple Pencil on the iPad while your audience watches the PC.",
         ],
       },
     ],
@@ -507,8 +509,8 @@ export const en: Guides = {
     short: "Mirror without Wi-Fi or with USB",
     metaTitle: "Mirror iPhone to PC Without Wi-Fi? What Works",
     description:
-      "Mirroring needs a local network, not the internet. What works without Wi-Fi: a router with no internet, Ethernet, a hotspot, and why USB and Bluetooth will not.",
-    lead: "Screen mirroring needs the iPhone and the PC to be on the same local network. It does not need the internet. That difference answers most questions about mirroring without Wi-Fi, and about cables.",
+      "Use a USB data cable with Apple Devices and Mirlow on Windows, or mirror over a local network without internet.",
+    lead: "For a wired connection use Mirlow’s iPhone over USB setup. Wireless AirPlay needs a shared local network, even when the router is offline.",
     sections: [
       {
         title: "Without internet: yes",
@@ -523,16 +525,16 @@ export const en: Guides = {
         ],
       },
       {
-        title: "Without any network: no",
+        title: "Wireless AirPlay without a router",
         body: [
-          "The iPhone finds receivers by looking on the network it is connected to. With no network between the two devices, the PC cannot appear in the Screen Mirroring list.",
+          "Try a private hotspot that allows devices to see one another. If discovery fails, use the USB setup below.",
           "Some people connect the PC to the iPhone's Personal Hotspot to make a network of two. Whether the phone then lists the PC depends on the phone and the version of iOS; we do not promise it works, and a router is the dependable choice.",
         ],
       },
       {
-        title: "With a USB cable: not with Mirlow",
+        title: "Set up iPhone over USB on Windows",
         body: [
-          "Mirlow receives the screen wirelessly, the way an Apple TV does, and does not mirror over USB. Plugging the iPhone into the PC gives Windows access to its photos and lets it charge, nothing more.",
+          "Install Apple Devices on Windows. In Mirlow settings open iPhone over USB. Connect a data cable, unlock the phone, tap Trust and approve the Mirlow USB driver. If the phone only charges, try another data cable and a direct USB port.",
         ],
       },
       {
@@ -580,7 +582,7 @@ export const en: Guides = {
       {
         title: "Where the picture travels",
         body: [
-          "From the phone to the PC across your local network. It does not go through the internet or through any server. Mirlow has no servers, no account and no analytics, and does not record or save what it shows.",
+          "AirPlay sends the screen directly over your network. On Windows, screenshots and recordings you start are saved locally. GitHub update checks are separate from the stream.",
         ],
       },
       {
@@ -604,7 +606,7 @@ export const en: Guides = {
       },
       {
         q: "Is Mirlow itself safe to install?",
-        a: "Its source code is public, it makes no internet connections, and the checksum of each installer is published so you can confirm the file is the genuine one. The installer is not yet digitally signed, so Windows may show a caution when you open it.",
+        a: "Its source code is public and the checksum of each installer is published so you can confirm the file is the genuine one. The installer is not yet digitally signed, so Windows may show a caution when you open it.",
       },
       {
         q: "Why does Mirlow need a firewall permission?",
@@ -612,7 +614,7 @@ export const en: Guides = {
       },
       {
         q: "Does Mirlow collect any data?",
-        a: "No. There is nothing to send it to: no account, no telemetry, no advertising.",
+        a: "There is no app telemetry. GitHub receives update requests. If you send feedback, your message and app details go to the feedback service.",
       },
     ],
   },
@@ -646,13 +648,13 @@ export const en: Guides = {
         title: "Which Android phones work",
         body: [
           "Mirlow receives Android phones over Miracast, the wireless display standard. Samsung Galaxy phones and tablets have it as Smart View. Xiaomi, Redmi and Poco, Huawei and Honor, Oppo, Realme, OnePlus, Motorola and many others have it as Cast, Screen Cast or Wireless display.",
-          "Google Pixel phones are the main exception: they only project to Chromecast devices and do not have Miracast, so they cannot connect to Mirlow.",
+          "For Pixel, open Android over Wi-Fi or USB in Mirlow. On Android 11+, enable Wireless debugging in Developer options on the same Wi-Fi and choose Pair device with QR code. Scan the code in Mirlow, then click Mirror.",
         ],
       },
       {
         title: "What the PC needs",
         body: [
-          "A Wi-Fi adapter that supports Miracast. Most laptops made in the last several years have one. A desktop PC connected only by cable, with no Wi-Fi adapter, cannot receive an Android phone, although it can still receive an iPhone.",
+          "For Smart View, use a Miracast-compatible Wi-Fi adapter and install Wireless Display in Windows Optional features. Alternatively, enable USB debugging, connect a data cable and authorise your own PC. Disable debugging afterwards.",
           "To check, open a terminal on the PC and run: netsh wlan show drivers. Look for the line \"Wireless Display Supported: Yes\".",
         ],
       },
@@ -671,11 +673,11 @@ export const en: Guides = {
       },
       {
         q: "Does it work with a Google Pixel?",
-        a: "No. Pixel phones do not support Miracast, which is what Mirlow receives from Android.",
+        a: "Yes, via USB debugging or wireless debugging on Android 11+. Pixel does not support Miracast.",
       },
       {
         q: "Do the phone and the PC need to be on the same Wi-Fi?",
-        a: "No. An Android phone connects to the PC directly over Wi-Fi. Both only need Wi-Fi switched on.",
+        a: "Only for wireless debugging. Miracast connects directly, and USB uses a cable.",
       },
       {
         q: "Can I control the phone from the PC?",

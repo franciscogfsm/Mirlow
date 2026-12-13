@@ -8,8 +8,13 @@
   "trailingSlash": true,
   "redirects": [
     {
+      "source": "/download/web/",
+      "destination": "https://github.com/franciscogfsm/Mirlow/releases/latest/download/Mirlow-Setup.exe",
+      "permanent": false
+    },
+    {
       "source": "/download/",
-      "destination": "https://github.com/franciscogfsm/mirlow/releases/latest/download/Mirlow-Setup-x64.exe",
+      "destination": "https://github.com/franciscogfsm/Mirlow/releases/latest/download/Mirlow-Setup-x64.exe",
       "permanent": false
     }
   ],

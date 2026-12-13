@@ -59,6 +59,18 @@ export interface Settings {
   /** Open Mirlow in the tray when the user signs in to Windows. */
   startWithWindows: boolean;
   startInTray: boolean;
+  /** Mix the PC's microphone into recordings. */
+  recordMicrophone: boolean;
+  /** Which microphone, by Windows' id; empty for the default. */
+  microphone: string;
+  /** How loud the microphone is mixed in, 0 to 200 percent. */
+  microphoneVolume: number;
+}
+
+/** A microphone a recording can mix in. Mirrors `capture::Microphone`. */
+export interface Microphone {
+  id: string;
+  name: string;
 }
 
 /** An Android phone connected over Wi-Fi or USB. Mirrors `scrcpy::Phone`. */
@@ -206,6 +218,7 @@ export const api = {
   /** Starts or stops recording the picture; `onRecording` reports how it goes. */
   captureRecord: (recording: boolean) => invoke<void>("capture_record", { recording }),
   captureRecording: () => invoke<boolean>("capture_recording"),
+  listMicrophones: () => invoke<Microphone[]>("list_microphones"),
   onRecording: (handler: (recording: Recording) => void): Promise<UnlistenFn> =>
     listen<Recording>("capture:recording", (event) => handler(event.payload)),
   /** The picture has stayed all black (a streaming app hiding its video), or is no longer. */

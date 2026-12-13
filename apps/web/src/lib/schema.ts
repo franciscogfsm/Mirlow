@@ -1,8 +1,8 @@
 import { getDictionary, links, localeTags, locales, release, type Locale } from "@mirlow/i18n";
-import { getGuide, guidesUpdated } from "@/content/guides";
+import { getGuide } from "@/content/guides";
 import { guideIds, type GuideId } from "@/content/guides/slugs";
 import { describePage } from "./metadata";
-import { asset, pageUrl, siteUrl } from "./site";
+import { pageUrl } from "./site";
 
 // Structured data (schema.org) that tells search engines what each page is:
 // an application, a set of questions, a set of instructions. It only restates
@@ -10,8 +10,8 @@ import { asset, pageUrl, siteUrl } from "./site";
 
 type Node = Record<string, unknown>;
 
-const image = `${siteUrl}${asset("/og.png")}`;
-const publisher = { "@type": "Organization", name: "Mirlow", url: pageUrl("en"), logo: `${siteUrl}${asset("/icon.png")}` };
+const image = `${pageUrl("en")}og.png`;
+const publisher = { "@type": "Organization", name: "Mirlow", url: pageUrl("en"), logo: `${pageUrl("en")}icon.png` };
 
 function graph(nodes: Node[]): Node {
   return { "@context": "https://schema.org", "@graph": nodes };
@@ -39,9 +39,12 @@ function application(locale: Locale): Node {
     url: pageUrl(locale),
     image,
     applicationCategory: "UtilitiesApplication",
-    operatingSystem: "Windows 10, Windows 11",
+    operatingSystem: ["Windows 10 x64", "Windows 11 x64", "Linux amd64 (Ubuntu 24.04+, Debian 13, Mint 22)"],
+    featureList: site.features.items.map(({ body }) => body),
+    softwareRequirements: site.faq.items[1]?.a,
+    releaseNotes: links.changes(release.version),
     softwareVersion: release.version,
-    downloadUrl: links.download,
+    downloadUrl: [links.download, links.downloadLinux],
     license: "https://www.gnu.org/licenses/gpl-3.0.html",
     isAccessibleForFree: true,
     inLanguage: locales.map((each) => localeTags[each]),
@@ -123,8 +126,6 @@ export function guideSchema(locale: Locale, id: GuideId): Node {
       inLanguage: localeTags[locale],
       mainEntityOfPage: url,
       image,
-      datePublished: guidesUpdated,
-      dateModified: guidesUpdated,
       author: publisher,
       publisher,
       about: { "@id": `${pageUrl(locale)}#app` },

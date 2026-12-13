@@ -10,7 +10,8 @@ const [previousPath, outputPath] = process.argv.slice(2);
 const owner = "franciscogfsm";
 const name = "mirlow";
 // What people download. Updates fetch separate copies (Mirlow-Update-*), which are not counted.
-const installers = ["Mirlow-Setup-x64.exe", "Mirlow-amd64.deb"];
+// Mirlow-Setup.exe is the website's own copy, so its count is the downloads made from the site.
+const installers = ["Mirlow-Setup-x64.exe", "Mirlow-Setup.exe", "Mirlow-amd64.deb"];
 const headers = {
   Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
   Accept: "application/vnd.github+json",

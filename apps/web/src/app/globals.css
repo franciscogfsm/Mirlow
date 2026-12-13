@@ -205,6 +205,22 @@
   }
 
   /* ---- The stage: a fixed camera that the chapters pass in front of ---- */
+  @media (scripting: none) {
+    html:has(.stage) { scroll-snap-type: none !important; }
+    .stage, .stage-view, .stage .chapter {
+      position: relative !important;
+      height: auto !important;
+      overflow: visible !important;
+      pointer-events: auto !important;
+    }
+    .stage .chapter .rise {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+      animation: none !important;
+    }
+    .stage-snap, .stage-view > div:has(> button) { display: none !important; }
+  }
 
   .stage-snap {
     display: none;

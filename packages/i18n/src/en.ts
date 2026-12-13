@@ -1,3 +1,6 @@
+import { release } from "./release";
+const size = (bytes: number) => (bytes / 1e6).toFixed(1);
+
 export const en = {
   brand: {
     name: "Mirlow",
@@ -184,6 +187,14 @@ export const en = {
         title: "Mirror an iPhone over a USB cable",
         body: "Plug the iPhone into this PC, turn on Personal Hotspot on the iPhone, then tap Screen Mirroring. The cable becomes your shared network, with no Wi‑Fi in between. Windows needs Apple's Apple Devices app (or iTunes) to see the iPhone, and the PC may use your mobile data for the internet while plugged in.",
       },
+      iphonePointer: {
+        title: "Make the iPhone's pointer easier to see",
+        body: "While you control an iPhone, the pointer you see is the iPhone's own. On the iPhone, open Settings > Accessibility > Pointer Control, turn off Automatically Hide Pointer, and raise Pointer Size and Increase Contrast or pick a Color.",
+      },
+      streaming: {
+        title: "Stream your phone with OBS",
+        body: "In OBS, add a Window Capture source and pick Mirlow's window. The phone's sound comes in through Desktop Audio. For your voice, add an Audio Input Capture source and pick your microphone; OBS sets its volume on its own. Use headphones so the phone's sound doesn't reach the mic, and there is no echo.",
+      },
       vpn: {
         title: "Turn off any VPN",
         body: "A VPN on your phone or PC can stop them from seeing each other.",
@@ -240,12 +251,12 @@ export const en = {
       },
       support: {
         title: "Thank you",
-        eyebrow: "We just passed",
-        milestone: "1,000",
+        milestone: "2,000",
         unit: "downloads",
         body: [
-          "Mirlow has passed 1,000 downloads. I'm a student and I make it in my free time, so that still feels unreal. Thank you, really.",
-          "If Mirlow has been useful, sending it to a friend would make my day. And I'd love to hear from you: what you like, what bugs you, or just hi. I read every message.",
+          "I'm a student and I make Mirlow in my free time, so I honestly can't believe it. Thank you for all the kind messages. I often go back and read them to figure out how to make it better.",
+          "Mirlow will always be free, but I'd love to sign it so Windows stops showing that virus warning, and that's expensive. Would a small ad bother you much? A coffee, money ideas or business opportunities help too.",
+          "A dream of mine is to reach 1,000 stars on GitHub. If everyone who uses Mirlow left one, we'd get there in no time.",
         ],
         placeholder: "What do you like? What's missing? Or just say hi :)",
         email: "Your email, if you'd like a reply (optional)",
@@ -254,8 +265,10 @@ export const en = {
         sent: "Got it, thank you! Hearing from you means a lot.",
         failed: "That didn't send. Check your internet and try again, or email me at {email}.",
         coffee: "Buy me a coffee",
-        starters: ["I love it", "Something's not working", "I have an idea"],
-        share: "Copy link to share",
+        keepFree: "Support Mirlow",
+        starters: ["I have an idea", "I love it", "Idea to make money"],
+        share: "Share",
+        star: "Star on GitHub",
         label: "Tell me what you think",
         description: "Feedback, ideas, or just hello. It comes straight to me.",
         write: "Write",
@@ -274,6 +287,13 @@ export const en = {
       sound: {
         label: "Play sound",
         description: "Hear your phone's audio through this PC.",
+      },
+      recordMicrophone: {
+        label: "Record microphone",
+        description: "Add your voice to recordings, mixed with the phone's sound.",
+        device: "Microphone",
+        default: "Windows default",
+        volume: "Microphone volume",
       },
       startWithWindows: {
         label: "Start with Windows",
@@ -464,7 +484,7 @@ export const en = {
     meta: {
       title: "Free AirPlay for Windows — Mirror iPhone to PC | Mirlow",
       description:
-        "Turn your Windows 10 or 11 PC into a free AirPlay receiver. Mirror your iPhone or iPad with sound and almost no delay, with no app on the phone and no account. Android works too.",
+        "Mirror iPhone, iPad or Android to Windows for free. Use AirPlay, control your phone over Bluetooth and record locally. Linux .deb available.",
       ogAlt: "A phone screen appearing on a Windows PC with Mirlow",
     },
     nav: {
@@ -478,18 +498,18 @@ export const en = {
     },
     hero: {
       eyebrow: "Free · iPhone and Android · Open source",
-      titleLine1: "Mirror any phone",
+      titleLine1: "Mirror your phone",
       titleLine2: "to Windows.",
       titleAccent: "For free.",
       badge: "AirPlay receiver for Windows",
       body: "Tap Screen Mirroring on your iPhone, or Smart View on Android, and your screen is on your PC.",
       cta: "Download for Windows — Free",
       ctaShort: "Download — Free",
-      promises: ["100% free", "No app on your phone", "No cables", "No account"],
+      promises: ["100% free", "28 ms median", "No app on your phone", "No account"],
       worksWith: "Works with",
       devices: ["iPhone", "iPad", "Mac", "Android"],
-      requires: "Windows 10 and 11 · 12 MB download",
-      linux: "Also on Linux (.deb)",
+      requires: `Windows 10 or 11 x64 · ${size(release.windowsBytes)} MB`,
+      linux: `Download Mirlow · Linux amd64 (.deb) · ${size(release.linuxBytes)} MB`,
       sceneLabel:
         "Animation: a phone sends its screen wirelessly to a Windows PC, where it appears in the Mirlow window.",
       sceneReady: "Ready to mirror",
@@ -534,23 +554,35 @@ export const en = {
     },
     features: {
       eyebrow: "What you get",
-      title: "Everything you need. Nothing you don't.",
+      title: "Everything you need. All of it free.",
       items: [
         {
           title: "Wireless mirroring",
-          body: "AirPlay on iPhone, iPad and Mac, Miracast on Android: the screen mirroring your phone already has. No app, no cable.",
+          body: "AirPlay on iPhone, iPad and Mac, Miracast on Android: the screen mirroring your phone already has. No app needed, and a USB cable works too.",
         },
         {
           title: "Sound included",
           body: "Hear your phone's audio through your PC speakers, in step with the picture.",
         },
         {
+          title: "28 ms median",
+          body: "Measured with Mirlow 1.14 on an iPhone 16 Pro Max and Windows 11 over Wi-Fi.",
+        },
+        {
+          title: "Control it from your PC",
+          body: "Use your mouse and keyboard on your phone, over Bluetooth.",
+        },
+        {
+          title: "Screenshots and recordings",
+          body: "On Windows, save a screenshot or press Ctrl+Shift+R to start or stop recording.",
+        },
+        {
           title: "Full screen",
-          body: "One key takes your phone edge to edge. Portrait and landscape both fit.",
+          body: "One key takes your phone edge to edge, another shrinks it to a mini window on top.",
         },
         {
           title: "Private by design",
-          body: "Everything stays on your own network. No servers, no account, no tracking.",
+          body: "Your screen stays local. No account or app analytics.",
         },
         {
           title: "Free, for real",
@@ -574,8 +606,8 @@ export const en = {
           action: "Open the VirusTotal report",
         },
         {
-          title: "Nothing leaves your network",
-          body: "Mirlow makes no internet connections. No account, no analytics, no updates fetched behind your back.",
+          title: "Local mirroring",
+          body: "Your screen stays local. The app checks GitHub for updates. No account or app analytics.",
           action: "Read the privacy note",
         },
       ],
@@ -594,11 +626,11 @@ export const en = {
         },
         {
           q: "What do I need?",
-          a: "A PC with Windows 10 or 11 (64‑bit) and an iPhone, iPad or Android phone. An iPhone or iPad needs to be on the same Wi‑Fi or wired network as the PC. An Android phone connects to the PC directly, so the PC needs Wi‑Fi.",
+          a: "Windows 10 or 11 x64. For AirPlay, connect both devices to the same network. For iPhone USB, install Apple Devices and the Mirlow driver. Bluetooth control requires a PC that can act as a keyboard and mouse.",
         },
         {
           q: "Does it work with Android?",
-          a: "Yes, with Android phones that can project their screen over Miracast: Samsung (Smart View), Xiaomi, Huawei, Oppo, OnePlus and many others. Google Pixel phones do not have Miracast, so they cannot connect. The PC's Wi‑Fi adapter has to support Miracast too, which most laptops from the last several years do.",
+          a: "Use Smart View with a Miracast adapter and Windows Wireless Display. For Pixel and other phones, use USB debugging or wireless debugging on Android 11 or later.",
         },
         {
           q: "Is it really free?",
@@ -614,11 +646,11 @@ export const en = {
         },
         {
           q: "Does my screen go through the internet?",
-          a: "No. Your phone sends its screen straight to your PC, over your local network or a direct Wi‑Fi link. Mirlow has no servers and collects nothing.",
+          a: "No. Video goes directly to your PC. Update checks and messages you submit use the internet separately.",
         },
         {
           q: "Does it work with a Mac, or on Mac and Linux?",
-          a: "A Mac can mirror to Mirlow the same way an iPhone does. The Mirlow app itself is for Windows only.",
+          a: "A Mac can send via AirPlay. The receiver runs on Windows and Linux amd64 (Ubuntu 24.04+, Debian 13, Mint 22). Built-in recording requires Windows.",
         },
         {
           q: "Is Mirlow made by Apple or Google?",
@@ -632,7 +664,7 @@ export const en = {
       body: "Free, private, and ready in under a minute.",
       cta: "Download for Windows — Free",
       note: "Windows 10 and 11 · 64‑bit",
-      linux: "Also on Linux (.deb)",
+      linux: `Download Mirlow · Linux amd64 (.deb) · ${size(release.linuxBytes)} MB`,
     },
     guides: {
       title: "Guides",
@@ -664,12 +696,12 @@ export const en = {
     },
     privacy: {
       title: "Privacy",
-      updated: "Last updated: November 2026",
-      intro: "The short version: Mirlow doesn't collect anything about you.",
+      updated: "Updated December 2026",
+      intro: "Your screen stays local. Here is what the app and website send online.",
       sections: [
         {
           title: "The app",
-          body: "Mirlow receives your phone's screen and sound directly, over your local network or a direct Wi‑Fi link, and shows them on your PC. Nothing is recorded, stored or sent anywhere else. The app has no accounts, no analytics and no advertising, and it doesn't need the internet to work.",
+          body: "Screen and sound travel directly to your PC. Screenshots and recordings you choose to make on Windows are saved locally. The app has no accounts, analytics or ads.",
         },
         {
           title: "Updates",
@@ -685,7 +717,7 @@ export const en = {
         },
         {
           title: "This website",
-          body: "This site is a set of static pages. It uses no cookies and no tracking scripts. It remembers your language choice in your browser only. Downloads are served by GitHub, which may log requests under its own privacy policy.",
+          body: "On Vercel we count arrivals from recognised AI services and installer clicks separately. Events contain only a service or platform label, without cookies, visitor IDs or referring URLs. We respect Do Not Track and Global Privacy Control. Your language choice stays in your browser. Vercel and GitHub may log network requests, including IP addresses.",
         },
         {
           title: "Questions",

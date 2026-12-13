@@ -7,6 +7,7 @@ import { getGuide } from "@/content/guides";
 import { guideIds } from "@/content/guides/slugs";
 import { pagePath, type PageId } from "@/lib/site";
 import { Nav } from "./Nav";
+import { Metrics } from "./Metrics";
 
 /** What every page shares: the backdrop, the navigation and the footer. */
 export function SiteFrame({
@@ -36,6 +37,7 @@ export function SiteFrame({
       </div>
 
       <Nav locale={locale} page={page} />
+      <Metrics />
       <main id="main">{children}</main>
 
       <footer className="border-t border-line">
@@ -43,9 +45,9 @@ export function SiteFrame({
           aria-label={t.guides.title}
           className="mx-auto max-w-[1120px] border-b border-line px-6 py-10"
         >
-          <p className="eyebrow">{t.guides.title}</p>
+          <Link className="eyebrow" href={pagePath(locale, "guides")}>{t.guides.title}</Link>
           <ul className="mt-5 grid gap-x-10 gap-y-3 text-[14px] text-soft sm:grid-cols-2 lg:grid-cols-3">
-            {guideIds.map((id) => (
+            {guideIds.slice(0, 6).filter(id => id !== page).map((id) => (
               <li key={id}>
                 <Link className="transition-colors hover:text-ink" href={pagePath(locale, id)}>
                   {getGuide(locale, id).short}

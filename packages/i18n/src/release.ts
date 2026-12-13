@@ -4,6 +4,9 @@
 // checksum and links to the VirusTotal report for it, so publish the site
 // together with the installer this was generated from.
 export const release = {
-  version: "1.15.1",
-  sha256: "c0c44d31d1c515ef083b6991134e164ec2de22cfa8c7d296c9b724f472fdb425",
+  dedicatedWebInstaller: true,
+  windowsBytes: 27608006,
+  linuxBytes: 22010066,
+  version: "1.16.0",
+  sha256: "5bc923fa4cf3ec5bf5233960c987e25e11b166bd40829b36d82b80313f80f419",
 } as const;

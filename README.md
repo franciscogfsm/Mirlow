@@ -57,6 +57,9 @@ UxPlay tuned by hand gets the same speed, but its sound plays 76 ms before the p
 | **Sound against picture** | Within 10 ms. Lips and voices stay together. |
 | **Phones** | iPhone, iPad, Mac and Android, in one app. |
 | **Android** | Over Wi‑Fi, a USB cable, or Smart View. |
+| **iPhone over USB** | A steadier picture than Wi‑Fi, after a one-time setup. |
+| **Control** | Your PC's mouse and keyboard on your phone, over Bluetooth. |
+| **Capture** | Screenshots and recordings, with your microphone if you want. |
 | **Getting started** | Install, open, tap. Nothing to install on the phone. |
 | **Download** | 21 MB, engine included. |
 | **Price** | Free. No account, no trial, no watermark. |
@@ -70,9 +73,12 @@ UxPlay tuned by hand gets the same speed, but its sound plays 76 ms before the p
 ## What you get
 
 - **Almost no delay.** What you do on your phone is on your PC 28 ms later, fast enough to type and play on.
-- **Wireless mirroring.** Uses the screen mirroring built into your iPhone, iPad, Mac or Android phone. No app, no cable.
+- **Wireless mirroring.** Uses the screen mirroring built into your iPhone, iPad, Mac or Android phone. No app needed, and a USB cable works too.
 - **Sound in step.** Hear your phone's audio through your PC speakers, within 10 ms of the picture.
-- **Full screen.** One key takes your phone edge to edge. Portrait and landscape both fit.
+- **Control it from your PC.** Use your mouse and keyboard on your phone, over Bluetooth.
+- **Screenshots and recordings.** One key saves a picture or a video, with your voice if you want.
+- **Full screen or mini window.** One key takes your phone edge to edge, another shrinks it to a small window that stays on top.
+- **Starts with Windows.** Mirlow can wait in the tray so your phone always finds your PC.
 - **Private by design.** Everything stays on your own network. No servers, no account, no tracking.
 - **Free, for real.** No trial, no watermark, no subscription. The code is here for anyone to read.
 

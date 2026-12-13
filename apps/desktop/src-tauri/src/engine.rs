@@ -987,7 +987,11 @@ fn requested_resolution() -> String {
     let (width, height) = (1920, 1080);
     // A screen turned on its side still wants a landscape request.
     let (width, height) = (width.max(height), width.min(height));
-    format!("{}x{}", width.clamp(1920, 3840), height.clamp(MIN_HEIGHT, 2160))
+    let height = height.clamp(MIN_HEIGHT, 2160);
+    // No wider than 16:9: asked for an ultrawide shape, an iPhone on its side
+    // pads its own screen with black bars down both sides to fill it.
+    let width = width.min(height * 16 / 9);
+    format!("{}x{}", width.clamp(1920, 3840), height)
 }
 
 /// Asking for even one line over 1080 makes an iPhone send H.265 instead of

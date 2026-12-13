@@ -1,4 +1,4 @@
-import { getDictionary, type Locale } from "@mirlow/i18n";
+import { getDictionary, links, type Locale } from "@mirlow/i18n";
 import { getGuide } from "@/content/guides";
 import { guideIds } from "@/content/guides/slugs";
 import { pageUrl } from "@/lib/site";
@@ -26,7 +26,8 @@ export function GET() {
     "",
     `- [Home](${pageUrl("en")})`,
     `- [Em português](${pageUrl("pt")})`,
-    `- [Download for Windows](${pageUrl("en")})`,
+    `- [Download Mirlow for Windows x64](${links.download})`,
+    `- [Download Mirlow for Linux amd64](${links.downloadLinux})`,
     `- [Licences and source code](${pageUrl("en", "licenses")})`,
     `- [Privacy](${pageUrl("en", "privacy")})`,
     `- [Code signing policy](${pageUrl("en", "codeSigning")})`,

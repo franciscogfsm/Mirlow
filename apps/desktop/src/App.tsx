@@ -12,7 +12,7 @@ import { TitleBar } from "./components/TitleBar";
 import { UpdateGate } from "./components/UpdateGate";
 import { WelcomeSheet } from "./components/WelcomeSheet";
 import { api, type RemoteStatus, type Settings, type Status, type VideoSize } from "./lib/api";
-import { HOME_MIN, HOME_SIZE, MIRROR_BAR, MIRROR_FRAME, MIRROR_MIN } from "./lib/frame";
+import { BAR_MOTION, HOME_MIN, HOME_SIZE, MIRROR_MIN } from "./lib/frame";
 import { I18nProvider, resolveLocale, useI18n } from "./lib/i18n";
 import { requestSetup } from "./lib/androidSetup";
 import { useDiagnostics } from "./lib/useDiagnostics";
@@ -96,8 +96,8 @@ async function fitWindowTo(video: VideoSize, mini = false) {
   const maxWidth = (monitor ? monitor.size.width / scale : 1600) * 0.9;
   const maxHeight = (monitor ? monitor.size.height / scale : 900) * 0.84;
 
+  // The window is the picture alone: its bar shows only while the mouse is over it.
   const aspect = video.width / video.height;
-  const chrome = MIRROR_BAR + MIRROR_FRAME * 2;
 
   if (mini) {
     const screen = {
@@ -109,8 +109,8 @@ async function fitWindowTo(video: VideoSize, mini = false) {
     // About two fifths of the screen's height for a phone held upright.
     const pictureHeight =
       aspect < 1 ? Math.min(screen.height * 0.42, 460) : Math.min(screen.width * 0.3, 520) / aspect;
-    const width = Math.round(pictureHeight * aspect + MIRROR_FRAME * 2);
-    const height = Math.round(pictureHeight + chrome);
+    const width = Math.round(pictureHeight * aspect);
+    const height = Math.round(pictureHeight);
     await appWindow.setMinSize(new LogicalSize(MINI_MIN.width, MINI_MIN.height)).catch(() => {});
     await animateWindowTo(
       { width, height },
@@ -119,20 +119,17 @@ async function fitWindowTo(video: VideoSize, mini = false) {
     );
     return;
   }
-  let height = Math.min(maxHeight - chrome, aspect < 1 ? 780 : 600);
+  let height = Math.min(maxHeight, aspect < 1 ? 780 : 600);
   let width = height * aspect;
-  if (width > maxWidth - MIRROR_FRAME * 2) {
-    width = maxWidth - MIRROR_FRAME * 2;
+  if (width > maxWidth) {
+    width = maxWidth;
     height = width / aspect;
   }
 
   // Drop the standing minimum first, or a portrait phone is held at 380px
   // wide and the picture gains thick bars on both sides.
   await appWindow.setMinSize(new LogicalSize(MIRROR_MIN.width, MIRROR_MIN.height)).catch(() => {});
-  await animateWindowTo({
-    width: Math.round(width + MIRROR_FRAME * 2),
-    height: Math.round(height + chrome),
-  });
+  await animateWindowTo({ width: Math.round(width), height: Math.round(height) });
 }
 
 function Shell({
@@ -204,7 +201,7 @@ function Shell({
       setMini(false);
       const before = beforeMini.current;
       if (before) await animateWindowTo(before, before);
-      else await fitWindowTo(video);
+      else await fitWindowTo(video, false);
       await appWindow.setMinSize(new LogicalSize(MIRROR_MIN.width, MIRROR_MIN.height)).catch(() => {});
     }
   }, [appWindow, video, mini, fullscreen]);
@@ -286,32 +283,41 @@ function Shell({
     // `videoKey` stands for the picture's dimensions.
   }, [videoKey]);
 
-  // In full screen the controls step out of the way until the pointer moves.
+  // The controls show while the mouse is over a window, and step out of the
+  // way as it leaves; in full screen, or while the phone has the pointer,
+  // they step out after a moment of stillness.
   useEffect(() => {
-    if (!(mirroring && fullscreen)) {
+    if (!mirroring) {
       setControlsVisible(true);
       return;
     }
     let timer = 0;
-    const show = () => {
+    const show = (linger: boolean) => {
       setControlsVisible(true);
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => setControlsVisible(false), CONTROLS_IDLE_MS);
+      if (!linger) timer = window.setTimeout(() => setControlsVisible(false), CONTROLS_IDLE_MS);
     };
     const wake = () => {
       // Moving the phone's pointer is not reaching for the controls.
-      if (!document.pointerLockElement) show();
+      if (!document.pointerLockElement) show(!fullscreen && !captured);
+    };
+    const leave = () => {
+      if (fullscreen || document.pointerLockElement) return;
+      window.clearTimeout(timer);
+      setControlsVisible(false);
     };
     // Shown once more as control starts or ends, so the way out is seen.
-    show();
+    show(false);
     window.addEventListener("pointermove", wake);
     window.addEventListener("pointerdown", wake);
     window.addEventListener("keydown", wake);
+    document.documentElement.addEventListener("mouseleave", leave);
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("pointermove", wake);
       window.removeEventListener("pointerdown", wake);
       window.removeEventListener("keydown", wake);
+      document.documentElement.removeEventListener("mouseleave", leave);
     };
   }, [mirroring, fullscreen, captured]);
 
@@ -419,7 +425,7 @@ function Shell({
   }, [trayStatus, t]);
 
   const view = status.phase === "error" ? "error" : mirroring ? "stage" : "waiting";
-  const barHidden = mirroring && fullscreen && !controlsVisible;
+  const barHidden = mirroring && !controlsVisible;
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden">
@@ -428,9 +434,10 @@ function Shell({
       </div>
 
       <motion.div
-        className={mirroring && fullscreen ? "absolute inset-x-0 top-0 z-30" : "relative z-30"}
-        animate={{ opacity: barHidden ? 0 : 1, y: barHidden ? -10 : 0 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+        className={mirroring ? "absolute inset-x-0 top-0 z-30" : "relative z-30"}
+        initial={false}
+        animate={{ opacity: barHidden ? 0 : 1, y: barHidden ? "-100%" : "0%" }}
+        transition={BAR_MOTION}
         style={{ pointerEvents: barHidden ? "none" : "auto" }}
       >
         <TitleBar
@@ -454,7 +461,7 @@ function Shell({
 
       <main
         className="relative z-10 min-h-0 flex-1"
-        style={{ cursor: barHidden ? "none" : undefined }}
+        style={{ cursor: barHidden && fullscreen ? "none" : undefined }}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div

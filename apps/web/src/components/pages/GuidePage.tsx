@@ -1,4 +1,4 @@
-import { getDictionary, type Locale } from "@mirlow/i18n";
+import { getDictionary, links, type Locale } from "@mirlow/i18n";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { getGuide } from "@/content/guides";
@@ -11,6 +11,20 @@ import { SiteFrame } from "../site/SiteFrame";
 
 const pageHeading = "text-[clamp(2.2rem,5vw,3.4rem)] font-semibold leading-[1.05] tracking-[-0.04em]";
 const crumb = "transition-colors duration-300 hover:text-ink";
+
+const nextGuides: Partial<Record<GuideId, GuideId[]>> = {
+  iphone: ["control", "no-wifi", "not-showing", "obs"],
+  android: ["gaming", "airserver", "obs"],
+  airplay: ["iphone", "ipad", "airserver"],
+  ipad: ["audio", "obs", "reflector"],
+  "not-showing": ["iphone", "no-wifi", "built-in"],
+  "black-screen": ["obs", "audio", "not-showing"],
+  "built-in": ["airplay", "iphone", "no-wifi"],
+  audio: ["obs", "lag", "benchmark"],
+  lag: ["benchmark", "gaming", "no-wifi"],
+  "no-wifi": ["iphone", "control", "lag"],
+  safe: ["control", "iphone", "black-screen"],
+};
 
 /** A row of guides to go to next: a name, and an arrow that leans in on hover. */
 function GuideLinks({ locale, ids }: { locale: Locale; ids: readonly GuideId[] }) {
@@ -45,7 +59,8 @@ function Download({ locale }: { locale: Locale }) {
   return (
     <div className="mt-9 flex flex-col items-start gap-4">
       <DownloadButton label={site.hero.cta} />
-      <p className="!mt-0 text-[13.5px] !text-faint">{site.finalCta.note}</p>
+      <a href={links.downloadLinux} download className="text-sm underline underline-offset-4">{site.hero.linux}</a>
+      <p className="!mt-0 text-[13.5px] !text-faint">{site.hero.requires}</p>
     </div>
   );
 }
@@ -87,7 +102,7 @@ export function GuidePage({ locale, id }: { locale: Locale; id: GuideId }) {
                 {guide.table.slice(1).map((row) => (
                   <tr key={row[0]} className="border-b border-line align-top">
                     {row.map((cell, index) => (
-                      <td key={cell} className={`py-4 pr-5 ${index === 0 ? "font-medium text-ink" : "text-soft"}`}>
+                      <td key={index} className={`py-4 pr-5 ${index === 0 ? "font-medium text-ink" : "text-soft"}`}>
                         {cell}
                       </td>
                     ))}
@@ -97,8 +112,9 @@ export function GuidePage({ locale, id }: { locale: Locale; id: GuideId }) {
             </table>
           </div>
         )}
-        <Download locale={locale} />
-
+        {guide.sources?.map(([title, href]) => (
+          <a key={href} className="mt-4 block text-sm underline underline-offset-4" href={href}>{title} ↗</a>
+        ))}
         {guide.steps && (
           <section>
             <h2>{site.guides.steps}</h2>
@@ -145,7 +161,7 @@ export function GuidePage({ locale, id }: { locale: Locale; id: GuideId }) {
 
         <section>
           <h2>{site.guides.more}</h2>
-          <GuideLinks locale={locale} ids={guideIds.filter((each) => each !== id)} />
+          <GuideLinks locale={locale} ids={guide.related ?? nextGuides[id] ?? []} />
         </section>
       </article>
     </SiteFrame>

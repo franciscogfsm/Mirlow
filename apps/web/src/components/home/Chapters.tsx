@@ -2,15 +2,18 @@ import { type Dictionary, type Locale, links, release } from "@mirlow/i18n";
 import {
   Airplay,
   ArrowUpRight,
+  Camera,
   Check,
   Expand,
   Gift,
   Laptop,
   Lock,
+  MousePointer2,
   Smartphone,
   Tablet,
   Volume2,
   Wifi,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -55,7 +58,7 @@ function Split({ lead, children }: { lead: ReactNode; children: ReactNode }) {
 const deviceIcons: LucideIcon[] = [Smartphone, Tablet, Laptop, Smartphone];
 
 /** The opening: what it is, the download, and the film that shows the rest. */
-export function HeroChapter({ t, how }: { t: Site["hero"]; how: Site["how"] }) {
+export function HeroChapter({ t, how, locale }: { t: Site["hero"]; how: Site["how"]; locale: Locale }) {
   return (
     <Frame className="pb-16 pt-[132px]">
       <div className="grid w-full items-center gap-12 pinned:grid-cols-[minmax(0,6fr)_minmax(0,7fr)] pinned:gap-14">
@@ -96,7 +99,9 @@ export function HeroChapter({ t, how }: { t: Site["hero"]; how: Site["how"] }) {
             {t.promises.map((promise) => (
               <li key={promise} className="inline-flex items-center gap-1.5">
                 <Check size={14} strokeWidth={2.2} className="text-ink" aria-hidden="true" />
-                {promise}
+                {promise.includes("28 ms") ? (
+                  <Link href={pagePath(locale, "benchmark")} className="underline underline-offset-4">{promise}</Link>
+                ) : promise}
               </li>
             ))}
           </ul>
@@ -142,9 +147,9 @@ export function HeroChapter({ t, how }: { t: Site["hero"]; how: Site["how"] }) {
   );
 }
 
-const featureIcons: LucideIcon[] = [Wifi, Volume2, Expand, Lock, Gift];
+const featureIcons: LucideIcon[] = [Wifi, Volume2, Zap, MousePointer2, Camera, Expand, Lock, Gift];
 
-/** What Mirlow does, as a small grid: two wide cards, then three narrow ones. */
+/** What Mirlow does, as a small grid: two wide cards, then rows of three narrow ones. */
 export function FeaturesChapter({ t }: { t: Site["features"] }) {
   return (
     <Frame>
