@@ -232,6 +232,7 @@ export const api = {
     invoke<void>("remote_capture", { captured, scale, apple }),
   /** The picture lost the pointer by accident: may it take it back? Brings Mirlow forward if so. */
   resumeCapture: () => invoke<boolean>("resume_capture"),
+  openLink: (url: string) => invoke<void>("open_link", { url }),
   openWindowsSettings: (
     page: "ms-settings:optionalfeatures" | "ms-settings:project" | "ms-settings:bluetooth",
   ) =>

@@ -281,6 +281,19 @@ fn open_windows_settings(page: &str) {
     }
 }
 
+/// Opens a web page in the default browser. Windows' own explorer is used
+/// there because the opener plugin can fail silently on some PCs.
+#[tauri::command]
+fn open_link(url: &str) -> Result<(), String> {
+    if !url.starts_with("https://") {
+        return Err("Only https links.".into());
+    }
+    #[cfg(windows)]
+    return std::process::Command::new("explorer").arg(url).spawn().map(|_| ()).map_err(|e| e.to_string());
+    #[cfg(not(windows))]
+    tauri_plugin_opener::open_url(url, None::<&str>).map_err(|e| e.to_string())
+}
+
 /// Saves what the picture shows as a PNG in Pictures\Mirlow, and says where.
 #[tauri::command]
 async fn capture_screenshot(app: AppHandle) -> Result<String, String> {
@@ -398,6 +411,7 @@ pub fn run() {
             iphone_usb_driver,
             open_network_settings,
             open_windows_settings,
+            open_link,
             layout_video,
             capture_screenshot,
             capture_record,

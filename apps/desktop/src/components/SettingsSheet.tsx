@@ -1,6 +1,6 @@
 import { links, localeNames, locales } from "@mirlow/i18n";
 import { getVersion } from "@tauri-apps/api/app";
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { api as linkApi } from "../lib/api";
 import { Check, ChevronRight, MessageCircle } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import {
@@ -128,7 +128,7 @@ function LinkButton({
   return (
     <button
       type="button"
-      onClick={onClick ?? (() => href && void openUrl(href))}
+      onClick={onClick ?? (() => href && void linkApi.openLink(href))}
       className="cursor-pointer rounded-sm text-soft underline decoration-line-strong underline-offset-[3px] transition-colors hover:text-ink"
     >
       {children}

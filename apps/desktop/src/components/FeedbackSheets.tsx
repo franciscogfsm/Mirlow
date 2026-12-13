@@ -1,6 +1,6 @@
 import { links, news } from "@mirlow/i18n";
 import { getVersion } from "@tauri-apps/api/app";
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { api as linkApi } from "../lib/api";
 import { Coffee, Send, Share2, Star } from "lucide-react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -181,10 +181,10 @@ function WhatsNewSheet({ waiting }: { waiting: boolean }) {
       )}
       <p className="mt-5 text-[14px] leading-relaxed text-soft">{w.ask}</p>
       <div className="mt-6 flex flex-wrap gap-2">
-        <GlassButton tone="accent" onClick={() => void openUrl(links.idea)}>
+        <GlassButton tone="accent" onClick={() => void linkApi.openLink(links.idea)}>
           {t.feedback.idea}
         </GlassButton>
-        <GlassButton onClick={() => version && void openUrl(links.changes(version))}>{w.changes}</GlassButton>
+        <GlassButton onClick={() => version && void linkApi.openLink(links.changes(version))}>{w.changes}</GlassButton>
         <GlassButton onClick={close}>{w.close}</GlassButton>
       </div>
     </Sheet>
@@ -234,7 +234,7 @@ function LoveSheet({ mirroring }: { mirroring: boolean }) {
         )}
         {step === "yes" && (
           <>
-            <GlassButton tone="accent" onClick={() => void openUrl(links.repository)}>
+            <GlassButton tone="accent" onClick={() => void linkApi.openLink(links.repository)}>
               {l.star}
             </GlassButton>
             <GlassButton
@@ -248,10 +248,10 @@ function LoveSheet({ mirroring }: { mirroring: boolean }) {
         )}
         {step === "no" && (
           <>
-            <GlassButton tone="accent" onClick={() => void openUrl(links.bug)}>
+            <GlassButton tone="accent" onClick={() => void linkApi.openLink(links.bug)}>
               {t.feedback.bug}
             </GlassButton>
-            <GlassButton onClick={() => void openUrl(links.idea)}>{t.feedback.idea}</GlassButton>
+            <GlassButton onClick={() => void linkApi.openLink(links.idea)}>{t.feedback.idea}</GlassButton>
           </>
         )}
       </div>
@@ -394,7 +394,7 @@ export function SupportSheet({ open, onOpenChange }: { open: boolean; onOpenChan
       {/* The ask, in its own box so it reads as a choice and not small print. */}
       <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line py-1.5 pl-3.5 pr-1.5">
         <p className="text-[13px] font-medium">{s.keepFree}</p>
-        <GlassButton tone="accent" className="shrink-0 whitespace-nowrap" onClick={() => void openUrl(links.coffee)}>
+        <GlassButton tone="accent" className="shrink-0 whitespace-nowrap" onClick={() => void linkApi.openLink(links.coffee)}>
           <Coffee size={15} aria-hidden="true" />
           {s.coffee}
         </GlassButton>
@@ -480,7 +480,7 @@ export function SupportSheet({ open, onOpenChange }: { open: boolean; onOpenChan
           <Share2 size={15} aria-hidden="true" />
           {copied ? t.welcome.copied : s.share}
         </GlassButton>
-        <GlassButton onClick={() => void openUrl(links.repository)}>
+        <GlassButton onClick={() => void linkApi.openLink(links.repository)}>
           <Star size={15} aria-hidden="true" />
           {s.star}
         </GlassButton>
