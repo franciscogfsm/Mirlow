@@ -175,7 +175,7 @@ export function FeaturesChapter({ t }: { t: Site["features"] }) {
                 style={order(2 + index)}
               >
                 <Spotlight className="h-full">
-                  <div className="relative flex h-full flex-col p-6">
+                  <div className="relative flex h-full flex-col p-5">
                     {index === 0 && (
                       <div className="absolute right-5 top-5 h-[84px] w-[84px]" aria-hidden="true">
                         {[1, 0.7, 0.42].map((scale) => (
@@ -193,11 +193,13 @@ export function FeaturesChapter({ t }: { t: Site["features"] }) {
                         ))}
                       </div>
                     )}
-                    <span className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-line-strong bg-raised/70">
-                      <Icon size={19} strokeWidth={1.7} aria-hidden="true" />
+                    <span className="flex h-9 w-9 items-center justify-center rounded-[11px] border border-line-strong bg-raised/70">
+                      <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
                     </span>
-                    <h3 className="mt-6 text-[1.2rem] font-semibold tracking-[-0.025em]">{item.title}</h3>
-                    <p className="mt-1.5 text-[15px] leading-relaxed text-soft">{item.body}</p>
+                    <h3 className="mt-auto pt-5 text-[1.08rem] font-semibold leading-tight tracking-[-0.02em] text-balance">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-soft text-pretty">{item.body}</p>
                   </div>
                 </Spotlight>
               </li>
