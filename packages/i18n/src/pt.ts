@@ -68,6 +68,8 @@ export const pt: Dictionary = {
       record: "Gravar (Ctrl+Shift+R)",
       stopRecording: "Parar de gravar (Ctrl+Shift+R)",
       recording: "A gravar · {time}",
+      turn: "Rodar a imagem (Ctrl+Shift+T). Clique direito para rodar ao contrário",
+      turnHint: "A filmar na horizontal? Clique para rodar",
       mini: "Mini janela, sempre visível (Ctrl+Shift+M)",
       exitMini: "Voltar à janela normal (Ctrl+Shift+M)",
       savedPhoto: "Captura guardada · Mostrar",

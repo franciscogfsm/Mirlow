@@ -129,12 +129,15 @@ interface Copy {
  */
 export function WaitingView({
   status,
+  opening = false,
   onRename,
   onOpenHelp,
   onSetUpAndroid,
   diagnostics,
 }: {
   status: Status;
+  /** Mirlow has just opened: the words come in after the disc. */
+  opening?: boolean;
   onRename: () => void;
   onOpenHelp: () => void;
   /** Opens the settings onto pairing an Android phone over Wi-Fi. */
@@ -213,18 +216,22 @@ export function WaitingView({
             animate={{ scale: ready ? (showFix ? 0.52 : 0.76) : 1 }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           >
-            <Signal mode={copy.mode} />
+            <Signal mode={copy.mode} opening={opening} />
           </motion.div>
         </motion.div>
 
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="wait" initial={opening}>
           <motion.div
             key={status.phase === "mirroring" ? "connecting" : status.phase}
             className={`${ready ? "mt-3" : "mt-7"} flex flex-col items-center text-center`}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: opening ? 14 : 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            transition={
+              opening
+                ? { duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.42 }
+                : { duration: 0.35, ease: [0.16, 1, 0.3, 1] }
+            }
           >
             <h1 className="text-[25px] font-semibold leading-tight tracking-[-0.03em]">
               {copy.headline}

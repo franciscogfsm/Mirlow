@@ -65,6 +65,8 @@ export const en = {
       record: "Record (Ctrl+Shift+R)",
       stopRecording: "Stop recording (Ctrl+Shift+R)",
       recording: "Recording · {time}",
+      turn: "Rotate the picture (Ctrl+Shift+T). Right-click to turn it the other way",
+      turnHint: "Filming sideways? Click to rotate",
       mini: "Mini window, always on top (Ctrl+Shift+M)",
       exitMini: "Back to the full window (Ctrl+Shift+M)",
       savedPhoto: "Screenshot saved · Show",

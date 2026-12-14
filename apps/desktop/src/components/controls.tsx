@@ -41,11 +41,13 @@ export function GlassIconButton({
   children,
   label,
   onClick,
+  onContextMenu,
   size = 34,
 }: {
   children: ReactNode;
   label: string;
   onClick?: () => void;
+  onContextMenu?: () => void;
   size?: number;
 }) {
   return (
@@ -62,6 +64,7 @@ export function GlassIconButton({
       aria-label={label}
       title={label}
       onClick={onClick}
+      onContextMenu={onContextMenu}
     >
       {children}
     </LiquidGlass>

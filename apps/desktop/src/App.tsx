@@ -3,7 +3,7 @@ import { LogicalPosition, LogicalSize } from "@tauri-apps/api/dpi";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { currentMonitor, getCurrentWindow } from "@tauri-apps/api/window";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FeedbackSheets, SupportSheet, thanksAtLaunch } from "./components/FeedbackSheets";
 import { HelpSheet } from "./components/HelpSheet";
@@ -145,6 +145,13 @@ function Shell({
 }) {
   const { t, format } = useI18n();
   const appWindow = getCurrentWindow();
+  // The opening: the window appears as the shell mounts, and for its first
+  // moments the disc, rings, words and bar come in one after another.
+  const [opening, setOpening] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setOpening(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, []);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(thanksAtLaunch);
@@ -167,10 +174,16 @@ function Shell({
   const paused = status.phase === "paused";
   const video = status.phase === "mirroring" || paused ? status.video : null;
   const mirroring = video !== null;
-  const videoKey = video ? `${video.width}x${video.height}` : "";
+  // The AirPlay engine turns the picture itself (engine patch 0015); here it
+  // only changes shape. scrcpy and Miracast (Android) cannot turn it.
+  const [turn, setTurn] = useState(0);
+  const canTurn = mirroring && status.client?.model !== "Android";
+  const shown = video && turn % 2 ? { width: video.height, height: video.width } : video;
+  const videoKey = shown ? `${shown.width}x${shown.height}` : "";
   // An Android phone over Wi-Fi takes clicks and keys on the picture itself.
   const direct = status.client?.direct === true;
-  const control = mirroring && !direct && settings.control && remote?.state === "connected";
+  // A turned picture would send the pointer the wrong way, so control waits.
+  const control = mirroring && !direct && turn === 0 && settings.control && remote?.state === "connected";
   // The pointer and keys are going to the phone.
   const [captured, setCaptured] = useState(false);
 
@@ -182,7 +195,7 @@ function Shell({
   }, [appWindow, mini]);
 
   const toggleMini = useCallback(async () => {
-    if (!video || fullscreen) return;
+    if (!shown || fullscreen) return;
     if (!mini) {
       const [scale, size, position] = await Promise.all([
         appWindow.scaleFactor(),
@@ -196,15 +209,15 @@ function Shell({
         height: size.height / scale,
       };
       setMini(true);
-      await fitWindowTo(video, true);
+      await fitWindowTo(shown, true);
     } else {
       setMini(false);
       const before = beforeMini.current;
       if (before) await animateWindowTo(before, before);
-      else await fitWindowTo(video, false);
+      else await fitWindowTo(shown, false);
       await appWindow.setMinSize(new LogicalSize(MIRROR_MIN.width, MIRROR_MIN.height)).catch(() => {});
     }
-  }, [appWindow, video, mini, fullscreen]);
+  }, [appWindow, shown, mini, fullscreen]);
 
   // On top of everything while small. (Recording copies Mirlow's own window,
   // so windows covering it are left out and it need not stay on top.)
@@ -222,12 +235,43 @@ function Shell({
     return () => window.clearTimeout(timer);
   }, [notice]);
 
+  // A click turns the picture sideways, and the next one back upright.
+  // `way` is 1 for clockwise, 3 for the other way (right-click).
+  const turnPicture = useCallback(
+    (way: 1 | 3 = 1) => {
+      const next = turn === 0 ? way : 0;
+      setTurn(next);
+      // The stage hides the live picture first, so its jump is never seen.
+      window.setTimeout(() => void api.turnPicture(next), 60);
+    },
+    [turn],
+  );
+  // Each phone starts upright.
+  useEffect(() => {
+    if (!mirroring && turn !== 0) {
+      setTurn(0);
+      void api.turnPicture(0);
+    }
+  }, [mirroring, turn]);
+
   const screenshot = useCallback(() => {
     api
       .captureScreenshot()
       .then((path) => show(t.mirroring.savedPhoto, reveal(path)))
       .catch(() => show(t.mirroring.captureFailed));
   }, [t]);
+
+  // Once per launch, the first iPhone picture points out the rotate button:
+  // the Camera app never turns its screen, so sideways filming needs it.
+  const hinted = useRef(false);
+  useEffect(() => {
+    if (!canTurn || hinted.current) return;
+    hinted.current = true;
+    show(t.mirroring.turnHint, () => {
+      turnPicture();
+      setNotice(null);
+    });
+  }, [canTurn]);
 
   const toggleRecording = useCallback(() => {
     void api.captureRecord(!recording).catch(() => show(t.mirroring.captureFailed));
@@ -265,8 +309,8 @@ function Shell({
   const wasMirroring = useRef(false);
   useEffect(() => {
     void (async () => {
-      if (video) {
-        await fitWindowTo(video, mini);
+      if (shown) {
+        await fitWindowTo(shown, mini);
       } else if (wasMirroring.current) {
         if (await appWindow.isFullscreen()) {
           await appWindow.setFullscreen(false);
@@ -338,13 +382,14 @@ function Shell({
         if (key === "s" && canCapture) screenshot();
         else if (key === "r" && canCapture) toggleRecording();
         else if (key === "m") void toggleMini();
+        else if (key === "t" && canTurn) turnPicture();
         else return;
         event.preventDefault();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [toggleFullscreen, fullscreen, mirroring, settingsOpen, helpOpen, supportOpen, screenshot, toggleRecording, toggleMini]);
+  }, [toggleFullscreen, fullscreen, mirroring, settingsOpen, helpOpen, supportOpen, screenshot, toggleRecording, toggleMini, canTurn, turnPicture]);
 
   // Files dropped on the window go to an Android phone being mirrored. (On
   // the picture itself, scrcpy takes them and does the same.)
@@ -435,9 +480,9 @@ function Shell({
 
       <motion.div
         className={mirroring ? "absolute inset-x-0 top-0 z-30" : "relative z-30"}
-        initial={false}
+        initial={opening ? { opacity: 0, y: "-40%" } : false}
         animate={{ opacity: barHidden ? 0 : 1, y: barHidden ? "-100%" : "0%" }}
-        transition={BAR_MOTION}
+        transition={opening ? { ...BAR_MOTION, duration: 0.7, delay: 0.55 } : BAR_MOTION}
         style={{ pointerEvents: barHidden ? "none" : "auto" }}
       >
         <TitleBar
@@ -456,6 +501,9 @@ function Shell({
           onScreenshot={canCapture ? screenshot : undefined}
           onToggleRecording={canCapture ? toggleRecording : undefined}
           onToggleMini={() => void toggleMini()}
+          onTurn={canTurn ? () => turnPicture(1) : undefined}
+          onTurnBack={canTurn ? () => turnPicture(3) : undefined}
+          turn={turn}
         />
       </motion.div>
 
@@ -473,9 +521,10 @@ function Shell({
             transition={{ duration: 0.28 }}
           >
             {view === "error" && <ErrorView kind={status.error} />}
-            {view === "stage" && video && (
+            {view === "stage" && shown && (
               <MirrorStage
-                video={video}
+                video={shown}
+                turn={turn}
                 fullscreen={fullscreen}
                 controlsVisible={controlsVisible}
                 hidden={settingsOpen || helpOpen || supportOpen}
@@ -490,6 +539,7 @@ function Shell({
             {view === "waiting" && (
               <WaitingView
                 status={status}
+                opening={opening}
                 onRename={() => setSettingsOpen(true)}
                 onOpenHelp={() => setHelpOpen(true)}
                 onSetUpAndroid={() => {
@@ -555,7 +605,10 @@ export function App() {
 
   return (
     <I18nProvider language={settings.language}>
-      <Shell status={status} remote={remote} settings={settings} onSettingsChange={updateSettings} />
+      {/* With Windows' animation effects off, things fade rather than move. */}
+      <MotionConfig reducedMotion="user">
+        <Shell status={status} remote={remote} settings={settings} onSettingsChange={updateSettings} />
+      </MotionConfig>
     </I18nProvider>
   );
 }

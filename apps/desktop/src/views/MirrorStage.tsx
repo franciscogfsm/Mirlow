@@ -1,8 +1,8 @@
 import { EyeOff, Lock, Pause } from "lucide-react";
-import { AnimatePresence, animate, motion } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api, type Rect, type VideoSize } from "../lib/api";
-import { BAR_MOTION, MIRROR_BAR } from "../lib/frame";
+import { BAR_MOTION, MIRROR_BAR, TURN_SPRING } from "../lib/frame";
 import { useI18n } from "../lib/i18n";
 import { pointerScale, useRemoteControl } from "../lib/useRemoteControl";
 
@@ -16,6 +16,9 @@ const WINDOWED_RADIUS = 8;
  * replaced it.
  */
 const RESUME_MS = 220;
+
+/** The live picture stays hidden this long while its frame turns and the window reshapes. */
+const TURN_MS = 560;
 /** Below this size (either side) the paused picture says only what happened. */
 const ROOMY = 220;
 /**
@@ -138,6 +141,7 @@ function PausedPanel({ pause, large, roomy }: { pause: PauseInfo; large: boolean
  */
 export function MirrorStage({
   video,
+  turn = 0,
   fullscreen,
   controlsVisible,
   hidden,
@@ -149,6 +153,8 @@ export function MirrorStage({
   onToggleFullscreen,
 }: {
   video: VideoSize;
+  /** Quarter turns clockwise the picture is turned by (AirPlay only). */
+  turn?: number;
   fullscreen: boolean;
   /** Full screen only: the controls are showing and need room. */
   controlsVisible: boolean;
@@ -164,6 +170,27 @@ export function MirrorStage({
   onCaptureChange: (captured: boolean) => void;
   onToggleFullscreen: () => void;
 }) {
+  // A turn hides the live picture, spins its empty frame from the old way
+  // round to the new one as the window reshapes, then shows it turned.
+  const rotate = useMotionValue(0);
+  const lastTurn = useRef(turn);
+  const [turning, setTurning] = useState(false);
+  useEffect(() => {
+    const step = (turn - lastTurn.current + 4) % 4;
+    lastTurn.current = turn;
+    if (step === 0) return;
+    setTurning(true);
+    rotate.set(step === 1 ? -90 : step === 3 ? 90 : 180);
+    const spin = animate(rotate, 0, TURN_SPRING);
+    const timer = window.setTimeout(() => setTurning(false), TURN_MS);
+    return () => {
+      spin.stop();
+      window.clearTimeout(timer);
+      rotate.set(0);
+      setTurning(false);
+    };
+  }, [turn]);
+
   const containerRef = useRef<HTMLDivElement>(null);
   const pictureRef = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState<Box | null>(null);
@@ -251,7 +278,7 @@ export function MirrorStage({
 
   const radius = fullscreen ? 0 : WINDOWED_RADIUS;
   const strip = dark && !paused && picture !== null && picture.height >= DARK_STRIP * 4 ? DARK_STRIP : 0;
-  const visible = settled && !hidden && uncovered && picture !== null;
+  const visible = settled && !hidden && uncovered && !turning && picture !== null;
   const key = picture
     ? `${Math.round(picture.left)},${Math.round(picture.top)},${Math.round(picture.width)},${Math.round(picture.height)},${radius},${visible},${strip}`
     : "";
@@ -290,13 +317,16 @@ export function MirrorStage({
           data-tauri-drag-region={control ? undefined : true}
           onClick={control ? capture : undefined}
           onDoubleClick={control ? (event) => event.stopPropagation() : undefined}
-          className="absolute overflow-hidden bg-black shadow-[0_18px_50px_-12px_rgba(0,0,0,0.55)]"
+          className={`absolute overflow-hidden shadow-[0_18px_50px_-12px_rgba(0,0,0,0.55)] transition-colors duration-200 ${
+            turning ? "bg-[#1c1c1e] ring-1 ring-white/10" : "bg-black"
+          }`}
           style={{
             left: picture.left - area.left,
             top: picture.top - area.top,
             width: picture.width,
             height: picture.height,
             borderRadius: radius,
+            rotate,
           }}
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}

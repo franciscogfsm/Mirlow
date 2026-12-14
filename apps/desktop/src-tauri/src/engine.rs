@@ -9,7 +9,7 @@ use crate::settings::Settings;
 use crate::video;
 use serde::Serialize;
 use std::collections::VecDeque;
-use std::io::{BufRead, BufReader, Read};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -138,6 +138,8 @@ pub struct Guest {
 
 enum Message {
     Line(String),
+    /// Turn the picture this many quarter turns clockwise.
+    Turn(u8),
     Restart,
     Shutdown,
 }
@@ -268,6 +270,11 @@ impl Engine {
     pub fn log(&self) -> String {
         let log = self.shared.log.lock().unwrap();
         log.iter().cloned().collect::<Vec<_>>().join("\n")
+    }
+
+    /// Turns the picture `quarters` quarter turns clockwise (engine patch 0015).
+    pub fn turn(&self, quarters: u8) {
+        let _ = self.tx.send(Message::Turn(quarters % 4));
     }
 
     /// Stops the engine and starts it again with the current settings.
@@ -422,6 +429,11 @@ impl Supervisor {
                             break Outcome::Restart;
                         }
                     }
+                    Ok(Message::Turn(quarters)) => {
+                        if let Some(stdin) = child.stdin.as_mut() {
+                            let _ = writeln!(stdin, "turn {quarters}").and_then(|_| stdin.flush());
+                        }
+                    }
                     Ok(Message::Restart) => break Outcome::Restart,
                     Ok(Message::Shutdown) => break Outcome::Shutdown,
                     Err(RecvTimeoutError::Timeout) => {
@@ -450,7 +462,7 @@ impl Supervisor {
                         }
                     }
                     Message::Shutdown => return,
-                    Message::Restart => {}
+                    Message::Restart | Message::Turn(_) => {}
                 }
             }
             let outcome = if switched { Outcome::Restart } else { outcome };
@@ -518,7 +530,7 @@ impl Supervisor {
             match self.rx.recv_timeout(backoff) {
                 Ok(Message::Shutdown) | Err(RecvTimeoutError::Disconnected) => return,
                 Ok(Message::Restart) => failures.clear(),
-                Ok(Message::Line(_)) | Err(RecvTimeoutError::Timeout) => {}
+                Ok(Message::Line(_) | Message::Turn(_)) | Err(RecvTimeoutError::Timeout) => {}
             }
         }
     }
@@ -878,7 +890,7 @@ impl Supervisor {
             match self.rx.recv() {
                 Ok(Message::Restart) => return Outcome::Restart,
                 Ok(Message::Shutdown) | Err(_) => return Outcome::Shutdown,
-                Ok(Message::Line(_)) => {}
+                Ok(Message::Line(_) | Message::Turn(_)) => {}
             }
         }
     }

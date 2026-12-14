@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
-import { MIRROR_BAR } from "../lib/frame";
+import { MIRROR_BAR, TURN_SPRING } from "../lib/frame";
 import { useI18n } from "../lib/i18n";
 import { ChromeButton, GlassButton, GlassIconButton } from "./controls";
 
@@ -30,6 +30,36 @@ function useCompact() {
     return () => query.removeEventListener("change", update);
   }, []);
   return compact;
+}
+
+/**
+ * A phone with an arrow round it. The phone turns with the picture, so the
+ * button shows which way the picture now faces.
+ */
+function TurnIcon({ size, turn }: { size: number; turn: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <motion.g
+        initial={false}
+        animate={{ rotate: turn === 3 ? -90 : turn * 90 }}
+        transition={TURN_SPRING}
+      >
+        <rect x="9.5" y="10" width="7" height="11" rx="1.5" />
+      </motion.g>
+      <path d="M3.5 14A9.5 9.5 0 0 1 14.5 4.2" />
+      <path d="M12 1.8l2.6 2.4-2.4 2.6" />
+    </svg>
+  );
 }
 
 /**
@@ -54,6 +84,9 @@ export function TitleBar({
   onScreenshot,
   onToggleRecording,
   onToggleMini,
+  turn = 0,
+  onTurn,
+  onTurnBack,
 }: {
   label: string;
   /** A shorter wording for when the window is narrow, as it is around a phone held upright. */
@@ -76,6 +109,12 @@ export function TitleBar({
   onScreenshot?: () => void;
   onToggleRecording?: () => void;
   onToggleMini: () => void;
+  /** Left out where the picture cannot be turned (an Android phone). Not in the mini window, too narrow for it; Ctrl+Shift+T still works there. */
+  onTurn?: () => void;
+  /** The same, turning the other way (right-click). */
+  onTurnBack?: () => void;
+  /** Quarter turns the picture is turned by, shown by the rotate icon. */
+  turn?: number;
 }) {
   const { t } = useI18n();
   const appWindow = getCurrentWindow();
@@ -201,6 +240,11 @@ export function TitleBar({
                 ) : (
                   <Circle size={icon - 2} fill="#ff453a" stroke="#ff453a" />
                 )}
+              </GlassIconButton>
+            )}
+            {onTurn && !mini && (
+              <GlassIconButton label={t.mirroring.turn} onClick={onTurn} onContextMenu={onTurnBack} size={iconSize}>
+                <TurnIcon size={icon + 2} turn={turn} />
               </GlassIconButton>
             )}
             {!fullscreen && (

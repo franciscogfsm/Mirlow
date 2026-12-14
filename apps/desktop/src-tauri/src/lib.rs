@@ -72,6 +72,12 @@ fn update_settings(
     Ok(next)
 }
 
+/// Turns the AirPlay picture `quarters` quarter turns clockwise.
+#[tauri::command]
+fn turn_picture(quarters: u8, engine: State<'_, Engine>) {
+    engine.turn(quarters);
+}
+
 #[tauri::command]
 fn restart_engine(app: AppHandle, engine: State<'_, Engine>) {
     miracast::disconnect(&app);
@@ -393,6 +399,7 @@ pub fn run() {
             get_settings,
             update_settings,
             restart_engine,
+            turn_picture,
             get_android_link,
             android_enable,
             android_pair,

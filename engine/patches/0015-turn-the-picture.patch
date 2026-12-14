@@ -1,0 +1,102 @@
+Mirlow: "turn N" on stdin turns the picture N quarter turns clockwise in the
+video sink (rotate-method), while it plays.
+
+--- a/renderers/video_renderer.c
++++ b/renderers/video_renderer.c
+@@ -121,6 +121,7 @@
+ static video_renderer_t *renderer = NULL;
+ static video_renderer_t *renderer_type[NCODECS] = {0};
+ static int n_renderers = NCODECS;
++static int mirlow_turn_pipeline(GstElement *pipeline);
+ static char h264[] = "h264";
+ static char h265[] = "h265";
+ static char hls[]  = "hls";
+@@ -501,6 +502,7 @@
+         GstStateChangeReturn ret = gst_element_get_state (renderer_type[i]->pipeline, &state, NULL, 100 * GST_MSECOND);
+         if (ret == GST_STATE_CHANGE_SUCCESS) {
+             logger_log(logger, LOGGER_DEBUG, "Initialized GStreamer video renderer %d", i + 1);
++            mirlow_turn_pipeline(renderer_type[i]->pipeline);
+             if (hls_video && i == 0) {
+                 renderer = renderer_type[i];
+             }
+@@ -515,6 +517,58 @@
+     }
+ }
+ 
++/* Mirlow: turns the picture a quarter turn at a time (0-3, clockwise) in the
++ * video sink itself, so it can change while playing, on the GPU, with no new
++ * stream. A sink without rotate-method (d3dvideosink) stays upright. */
++static int mirlow_turn = 0;
++
++static int mirlow_turn_element(GstElement *element) {
++    if (element && g_object_class_find_property(G_OBJECT_GET_CLASS(element), "rotate-method")) {
++        g_object_set(element, "rotate-method", mirlow_turn, NULL);
++        return 1;
++    }
++    return 0;
++}
++
++static int mirlow_turn_pipeline(GstElement *pipeline) {
++    int turned = 0;
++    /* playbin (HLS) holds its sink in a property until it starts playing. */
++    if (g_object_class_find_property(G_OBJECT_GET_CLASS(pipeline), "video-sink")) {
++        GstElement *sink = NULL;
++        g_object_get(pipeline, "video-sink", &sink, NULL);
++        turned += mirlow_turn_element(sink);
++        if (sink) gst_object_unref(sink);
++    }
++    GstIterator *it = gst_bin_iterate_recurse(GST_BIN(pipeline));
++    GValue item = G_VALUE_INIT;
++    GstIteratorResult result;
++    while ((result = gst_iterator_next(it, &item)) != GST_ITERATOR_DONE && result != GST_ITERATOR_ERROR) {
++        if (result == GST_ITERATOR_RESYNC) {
++            gst_iterator_resync(it);
++            continue;
++        }
++        GstElement *element = GST_ELEMENT(g_value_get_object(&item));
++        if (GST_OBJECT_FLAG_IS_SET(element, GST_ELEMENT_FLAG_SINK)) {
++            turned += mirlow_turn_element(element);
++        }
++        g_value_reset(&item);
++    }
++    g_value_unset(&item);
++    gst_iterator_free(it);
++    return turned;
++}
++
++void video_renderer_turn(int quarters) {
++    mirlow_turn = quarters & 3;
++    int turned = 0;
++    for (int i = 0; i < n_renderers; i++) {
++        if (renderer_type[i] && renderer_type[i]->pipeline) {
++            turned += mirlow_turn_pipeline(renderer_type[i]->pipeline);
++        }
++    }
++    logger_log(logger, LOGGER_INFO, "picture turned %d quarter turns in %d video sinks", mirlow_turn, turned);
++}
++
+ void video_renderer_pause() {
+     if (!renderer) {
+         return;
+--- a/uxplay.cpp
++++ b/uxplay.cpp
+@@ -676,10 +676,19 @@
+ /* Mirlow: the supervisor holds the write end of our stdin. When it closes that pipe
+  * (or exits for any reason) stdin reaches EOF and UxPlay shuts down cleanly, which
+  * also withdraws the mDNS advertisement instead of leaving a stale receiver name. */
++extern "C" void video_renderer_turn(int quarters);
++
++static gboolean mirlow_turn_idle(gpointer quarters) {
++    video_renderer_turn(GPOINTER_TO_INT(quarters));
++    return G_SOURCE_REMOVE;
++}
++
+ static gpointer mirlow_stdin_watch(gpointer data) {
+     char buf[64];
+     while (fgets(buf, sizeof(buf), stdin)) {
+         if (strncmp(buf, "quit", 4) == 0) break;
++        /* "turn N": turn the picture N quarter turns clockwise (0-3), on the main loop. */
++        if (strncmp(buf, "turn ", 5) == 0) g_idle_add(mirlow_turn_idle, GINT_TO_POINTER(atoi(buf + 5)));
+     }
+     if (gmainloop) {
+         g_idle_add(handle_signal, NULL);

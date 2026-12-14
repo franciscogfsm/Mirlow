@@ -187,6 +187,7 @@ export const api = {
   getSettings: () => invoke<Settings>("get_settings"),
   updateSettings: (settings: Settings) => invoke<Settings>("update_settings", { settings }),
   restartEngine: () => invoke<void>("restart_engine"),
+  turnPicture: (quarters: number) => invoke<void>("turn_picture", { quarters }),
   getEngineLog: () => invoke<string>("get_engine_log"),
   getDiagnostics: () => invoke<Diagnostics>("get_diagnostics"),
   iphoneUsbStatus: () => invoke<IphoneUsbStatus>("iphone_usb_status"),
