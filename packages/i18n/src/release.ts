@@ -5,8 +5,8 @@
 // together with the installer this was generated from.
 export const release = {
   dedicatedWebInstaller: true,
-  windowsBytes: 27598748,
-  linuxBytes: 22010756,
-  version: "1.16.1",
-  sha256: "5d4a35ecd037d036ce7c40932ea4f423a0b97d3e2a9497780d3ab72f375c8254",
+  windowsBytes: 27602684,
+  linuxBytes: 22030714,
+  version: "1.16.2",
+  sha256: "e8a7443ed78e8fdf22d224a34283d5214ca61a13cda1e32007aeefe4f39fce5d",
 } as const;
