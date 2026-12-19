@@ -1,0 +1,18 @@
+With AirPlay video (-hls, YouTube) the player window stayed a separate window:
+the desktop app takes the picture window into its own when it hears
+"video-size", which only mirroring sent. Report a 16:9 picture when an HLS
+video starts.
+
+--- a/uxplay.cpp	2026-12-01 00:33:48.802038300 +0000
++++ b/uxplay.cpp	2026-12-01 00:33:49.229397600 +0000
+@@ -3104,6 +3104,10 @@
+     preserve_connections = true;
+     LOGI("********************on_video_play: location = %s*** start position %f ********************", url.c_str(), start_position);
+     video_reset(cls, RESET_TYPE_ON_VIDEO_PLAY);
++    /* An HLS video reports no size of its own (only mirroring does), and the
++       supervisor takes in the picture window when it hears one. YouTube is
++       16:9; the video sink letterboxes anything else inside the window. */
++    mirlow_event("video-size 1920 1080 1920 1080");
+ }
+ 
+ extern "C" void on_video_scrub(void *cls, const float position) {

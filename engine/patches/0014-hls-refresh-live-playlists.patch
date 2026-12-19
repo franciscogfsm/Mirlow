@@ -1,0 +1,138 @@
+YouTube live streams froze after about a minute. A live media playlist grows
+while it plays (a new segment every few seconds), but the engine fetched it
+from the phone once, at the start, and served that copy for ever: the player
+reloaded the same list, played its last segment and waited. Now each time the
+player asks for a live playlist (one without #EXT-X-ENDLIST), the engine asks
+the phone for a newer copy (FCUP request) and serves it on the next request.
+The answer replaces the stored copy instead of starting the video again, and
+an answer no start is waiting for is dropped. Also drops the assert that a
+playlist listed twice in the master is the same both times: a live one can
+change between the two fetches.
+
+--- a/lib/airplay_video.c	2026-12-01 01:55:50.721573100 +0000
++++ b/lib/airplay_video.c	2026-12-01 01:56:58.125585500 +0000
+@@ -22,6 +22,7 @@
+ #include <string.h>
+ #include <stdbool.h>
+ #include <assert.h>
++#include <time.h>
+ 
+ #include "raop.h"
+ #include "airplay_video.h"
+@@ -43,6 +44,7 @@
+     playlist_type_t playlist_type;
+     int hls_version;
+     int media_sequence;
++    time_t refresh_sent;  /* when the phone was asked for a newer copy (0: not waiting) */
+ };
+ 
+ struct airplay_video_s {
+@@ -1204,7 +1206,6 @@
+     /* dont store duplicate media paylists */
+     for (int i = 0; i < num ; i++) {
+         if (strcmp(media_data_store[i].uri, media_data_store[num].uri) == 0) {
+-            assert(strcmp(media_data_store[i].playlist, media_playlist) == 0);
+             media_data_store[num].num = i;
+             free (media_playlist);
+             return 1;
+@@ -1234,6 +1235,43 @@
+     return NULL;
+ }
+ 
++/* a live playlist (no #EXT-X-ENDLIST) grows while it plays, and the phone only
++   sends a copy: the uri to ask it for a newer one, or NULL when the playlist at
++   url is complete or the last request for it is unanswered (for under 10 s) */
++const char *media_playlist_to_refresh(airplay_video_t *airplay_video, const char *url) {
++    media_item_t *media_data_store = airplay_video->media_data_store;
++    for (int i = 0; media_data_store && i < airplay_video->num_uri; i++) {
++        if (strstr(media_data_store[i].uri, url)) {
++            media_item_t *item = &media_data_store[media_data_store[i].num];
++            time_t now = time(NULL);
++            if (!item->playlist || item->endlist || (item->refresh_sent && now - item->refresh_sent < 10)) {
++                return NULL;
++            }
++            item->refresh_sent = now;
++            return item->uri;
++        }
++    }
++    return NULL;
++}
++
++/* takes the newer copy of a live playlist that media_playlist_to_refresh asked
++   for; false (playlist not taken) when no request for uri is waiting */
++bool refresh_media_playlist(airplay_video_t *airplay_video, const char *uri, char *playlist) {
++    media_item_t *media_data_store = airplay_video->media_data_store;
++    for (int i = 0; media_data_store && i < airplay_video->num_uri; i++) {
++        media_item_t *item = &media_data_store[i];
++        if (item->num == i && item->refresh_sent && !strcmp(item->uri, uri)) {
++            item->refresh_sent = 0;
++            item->count = analyze_media_playlist(playlist, &item->duration, &item->endlist);
++            free(item->playlist);
++            item->playlist = playlist;
++            parse_media_playlist(item);
++            return true;
++        }
++    }
++    return false;
++}
++
+ char * get_media_uri_by_num(airplay_video_t *airplay_video, int num) {
+     media_item_t * media_data_store = airplay_video->media_data_store;
+     if (num >= 0 && num < airplay_video->num_uri) {
+--- a/lib/http_handlers.h	2026-12-01 01:55:50.675962400 +0000
++++ b/lib/http_handlers.h	2026-12-01 01:57:11.270653200 +0000
+@@ -19,6 +19,10 @@
+ #include "airplay_video.h"
+ #include "fcup_request.h"
+ 
++/* in airplay_video.c (declared here: airplay_video.h has CRLF line endings, which patches cannot keep) */
++const char *media_playlist_to_refresh(airplay_video_t *airplay_video, const char *url);
++bool refresh_media_playlist(airplay_video_t *airplay_video, const char *uri, char *playlist);
++
+ static void
+ *hls_get_current_video(raop_t *raop) {
+     if (raop->current_video < 0) {
+@@ -773,10 +777,28 @@
+             float duration = 0.0f;
+             bool endlist = false;
+             int count = analyze_media_playlist(playlist, &duration, &endlist);
++            if (refresh_media_playlist(airplay_video, fcup_response_url, playlist)) {
++                /* a newer copy of a live playlist: the player is already running */
++                logger_log(raop->logger, LOGGER_DEBUG, "live media playlist %s refreshed: %d chunks",
++                           fcup_response_url, count);
++                plist_mem_free(fcup_response_url);
++                plist_mem_free(type);
++                plist_free(req_root_node);
++                return;
++            }
+             int uri_num = get_next_media_uri_id(airplay_video);
+             --uri_num;    // (next num is current num + 1)
+             int ret = store_media_playlist(airplay_video, playlist, &count, &duration, &endlist, uri_num);
+-            if (ret == 1) {
++            if (ret < 0) {
++                /* not the playlist this start waits for (a late answer to a refresh):
++                   carrying on would start the video again */
++                logger_log(raop->logger, LOGGER_INFO, "media playlist %s not expected: ignored", fcup_response_url);
++                free(playlist);
++                plist_mem_free(fcup_response_url);
++                plist_mem_free(type);
++                plist_free(req_root_node);
++                return;
++            } else if (ret == 1) {
+                 logger_log(raop->logger, LOGGER_DEBUG,"media_playlist is a duplicate: do not store");
+             } else if (count) {
+                 logger_log(raop->logger, LOGGER_DEBUG,
+@@ -1130,6 +1152,13 @@
+             } else {
+                 logger_log(raop->logger, LOGGER_ERR,"requested media playlist %s rejected (invalid YT-EXT-CONDENSED-URL)", url); 
+             }	    
++            /* a live playlist only grows on the phone: ask it for a newer copy,
++               ready for the player's next request (YouTube live froze after a minute) */
++            const char *session_id = get_apple_session_id(airplay_video);
++            const char *live_uri = session_id ? media_playlist_to_refresh(airplay_video, url) : NULL;
++            if (live_uri) {
++                fcup_request((void *) conn, live_uri, session_id, get_next_FCUP_RequestID(airplay_video));
++            }
+         } else {
+             logger_log(raop->logger, LOGGER_ERR,"requested media playlist %s not found", url); 
+         }

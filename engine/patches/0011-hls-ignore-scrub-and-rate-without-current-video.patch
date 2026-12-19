@@ -1,0 +1,37 @@
+Changing the quality in the YouTube app sends playlistRemove (the current
+item) and then playlistInsert, which this version does not implement
+(upstream FDH2/UxPlay#629, #545). The removed item's player is only paused,
+and the client's next /rate and /scrub went to it: the seek never returned,
+and since the httpd thread also answers the client's feedback requests, the
+client dropped the connection after 15 s. With no current video, ignore them.
+
+--- a/lib/http_handlers.h	2026-12-01 01:26:34.138114400 +0000
++++ b/lib/http_handlers.h	2026-12-01 01:26:34.259576700 +0000
+@@ -125,6 +125,13 @@
+         }
+     }
+     logger_log(raop->logger, LOGGER_DEBUG, "**********************SCRUB %f ***********************",scrub_position);
++    /* after a playlistRemove there is no current video, only its paused player;
++       a seek on that one never returned (YouTube quality change), and this thread
++       also answers the client, which then dropped the connection */
++    if (raop->current_video == -1) {
++        logger_log(raop->logger, LOGGER_INFO, "scrub ignored: no current video");
++        return;
++    }
+     raop->callbacks.on_video_scrub(raop->callbacks.cls, scrub_position);
+ }
+ 
+@@ -146,6 +153,13 @@
+             logger_log(raop->logger, LOGGER_DEBUG, "http_handler_rate: got rate = %.6f", rate_value);
+         }
+     }
++    /* after a playlistRemove there is no current video, only its paused player;
++       a seek on that one never returned (YouTube quality change), and this thread
++       also answers the client, which then dropped the connection */
++    if (raop->current_video == -1) {
++        logger_log(raop->logger, LOGGER_INFO, "rate ignored: no current video");
++        return;
++    }
+     raop->callbacks.on_video_rate(raop->callbacks.cls, rate_value);
+ }
+ 

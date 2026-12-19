@@ -1,0 +1,706 @@
+Implements playlistInsert, which the YouTube app sends (after playlistRemove)
+to change quality, and other apps to change video (upstream FDH2/UxPlay#629,
+#545). The inserted item starts as a POST /play body would (its code is now
+shared, in hls_play_item). After a playlistInsert the client stops polling
+/playback-info and waits for reverse video events, so the item gets them:
+"loading" at once, "playing" (clock inside params) once the new player has
+prerolled, and "paused"/"playing" after a rate change or a scrub. sessionIDs
+count 1, 3, 5... per item. A scrub that comes while the item is still loading
+becomes its start position: seeking the removed item's player hung.
+
+Requests on the reverse (PTTH) connection, FCUP ones included, now go one at
+a time, each after the client answered the last one (httpd reports answers
+through a new conn_reverse_response callback), or after 3 s.
+
+A custom profile (-custom) that leaves no stream in a master playlist now
+keeps them all, rather than leaving nothing to play.
+
+Following java-airplay (serezhka) and the description in #629.
+
+--- a/lib/httpd.h	2026-12-01 01:37:53.000209400 +0000
++++ b/lib/httpd.h	2026-12-01 01:37:53.009683600 +0000
+@@ -35,6 +35,8 @@
+                        int remotelen, unsigned int zone_id);
+     void  (*conn_request)(void *ptr, http_request_t *request, http_response_t **response);
+     void  (*conn_destroy)(void *ptr);
++    /* the client answered a request the server sent on a reverse (PTTH) connection */
++    void  (*conn_reverse_response)(void *ptr);
+ };
+ typedef struct httpd_callbacks_s httpd_callbacks_t;
+ bool httpd_nohold(httpd_t *httpd);
+--- a/lib/httpd.c	2026-12-01 01:37:53.001231000 +0000
++++ b/lib/httpd.c	2026-12-01 01:37:53.009683600 +0000
+@@ -565,6 +565,14 @@
+                                " (reversed HTTP = \"PTTH/1.0\") connection"
+                                " on socket %d:\n%s\n", connection->socket_fd, buffer);
+                 }
++                /* one "HTTP/1.x" status line per answer to a request sent on this connection */
++                if (httpd->callbacks.conn_reverse_response) {
++                    for (int k = 0; k + 7 <= recv_datalen; k++) {
++                        if (!memcmp(buffer + k, "HTTP/1.", 7)) {
++                            httpd->callbacks.conn_reverse_response(connection->user_data);
++                        }
++                    }
++                }
+                 if (recv_datalen == 0) {
+                     httpd_remove_connection(httpd, connection, 0);
+                 }
+--- a/lib/raop.c	2026-12-01 01:37:53.002220800 +0000
++++ b/lib/raop.c	2026-12-01 01:37:53.009683600 +0000
+@@ -18,6 +18,7 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include <assert.h>
++#include <time.h>
+ 
+ #include "raop.h"
+ #include "raop_rtp.h"
+@@ -42,6 +43,8 @@
+ }
+ #endif
+ 
++#define REVERSE_QUEUE_MAX 16
++
+ struct raop_s {
+     /* Callbacks for audio and video */
+     raop_callbacks_t callbacks;
+@@ -98,6 +101,24 @@
+     const char *lang;
+     const char *lang_system;
+     const char *lang_subtitles;
++    /* requests to the client on the reverse (PTTH) connection go one at a time,
++       each once the client has answered the one before (see fcup_request.h) */
++    char *reverse_queue[REVERSE_QUEUE_MAX];
++    int reverse_queue_len[REVERSE_QUEUE_MAX];
++    int reverse_queued;
++    bool reverse_in_flight;
++    time_t reverse_sent;
++    /* video state events (POST /event) for an item started by playlistInsert: after
++       one, the client stops polling /playback-info and waits for these instead */
++    int event_items;            /* items started: their event sessionIDs are 1, 3, 5... */
++    int event_session_id;
++    bool events_on;             /* the current item came from playlistInsert */
++    bool event_loading;         /* ...and has not been announced as playing yet */
++    const char *event_pending;  /* state to announce on the next /feedback */
++    int event_wait;
++    float event_seek;           /* a scrub received while it was loading */
++    char *event_uuid;
++    char *event_apple_session_id;
+ };
+ 
+ struct raop_conn_s {
+@@ -124,9 +145,16 @@
+ };
+ typedef struct raop_conn_s raop_conn_t;
+ 
++static void hls_events_feedback(raop_t *raop);
+ #include "raop_handlers.h"
+ #include "http_handlers.h"
+ 
++static void
++conn_reverse_response(void *ptr) {
++    raop_conn_t *conn = (raop_conn_t *) ptr;
++    reverse_done(conn->raop);
++}
++
+ static void *
+ conn_init(void *opaque, unsigned char *local, int locallen, unsigned char *remote, int remotelen, unsigned int zone_id) {
+     raop_t *raop = opaque;
+@@ -683,6 +711,7 @@
+     httpd_cbs.conn_init = &conn_init;
+     httpd_cbs.conn_request = &conn_request;
+     httpd_cbs.conn_destroy = &conn_destroy;
++    httpd_cbs.conn_reverse_response = &conn_reverse_response;
+ 
+     /* Initialize the http daemon, (this will take a copy of httpd_cbs) */
+     httpd = httpd_init(raop->logger, &httpd_cbs, nohold);
+@@ -701,6 +730,9 @@
+ raop_destroy(raop_t *raop) {
+     if (raop) {
+         raop_destroy_airplay_video(raop, -1);
++        reverse_reset(raop);
++        free(raop->event_uuid);
++        free(raop->event_apple_session_id);
+         raop_stop_httpd(raop);
+         pairing_destroy(raop->pairing);
+         httpd_destroy(raop->httpd);
+--- a/lib/raop_handlers.h	2026-12-01 01:37:53.003378100 +0000
++++ b/lib/raop_handlers.h	2026-12-01 01:37:53.010915900 +0000
+@@ -1212,6 +1212,7 @@
+     logger_log(raop->logger, LOGGER_DEBUG, "raop_handler_feedback");
+     /* register receipt of client's "heartbeat" signal  */
+     raop->callbacks.conn_feedback(raop->callbacks.cls);
++    hls_events_feedback(raop);
+ }
+ 
+ static void
+--- a/lib/fcup_request.h	2026-12-01 01:37:53.004902800 +0000
++++ b/lib/fcup_request.h	2026-12-01 01:37:53.010915900 +0000
+@@ -67,47 +67,88 @@
+     return plist_xml; //needs to be freed after use
+ }
+ 
+-int fcup_request(void *conn_opaque, const char *media_url, const char *client_session_id, int request_id) {
++/* Requests to the client on the reverse (PTTH) connection go one at a time, each once
++   the client has answered the one before (it ignores one sent while another is still
++   unanswered). httpd reports each answer through conn_reverse_response. */
++static void reverse_send_next(raop_t *raop) {
++    /* an answer can be lost: after 3 s, stop waiting for it */
++    if (raop->reverse_in_flight && time(NULL) - raop->reverse_sent < 3) {
++        return;
++    }
++    raop->reverse_in_flight = false;
++    if (!raop->reverse_queued) {
++        return;
++    }
++    char *data = raop->reverse_queue[0];
++    int len = raop->reverse_queue_len[0];
++    raop->reverse_queued--;
++    memmove(raop->reverse_queue, raop->reverse_queue + 1, raop->reverse_queued * sizeof(char *));
++    memmove(raop->reverse_queue_len, raop->reverse_queue_len + 1, raop->reverse_queued * sizeof(int));
++    int socket_fd = httpd_get_connection_socket_by_type(raop->httpd, CONNECTION_TYPE_PTTH, 1);
++    int send_len = socket_fd < 0 ? -1 : send(socket_fd, data, len, 0);
++    if (send_len < 0) {
++        int sock_err = SOCKET_GET_ERROR();
++        logger_log(raop->logger, LOGGER_ERR, "reverse request: send error %d:%s",
++                   sock_err, SOCKET_ERROR_STRING(sock_err));
++    } else {
++        raop->reverse_in_flight = true;
++        raop->reverse_sent = time(NULL);
++        if (logger_get_level(raop->logger) >= LOGGER_DEBUG) {
++            char *request_str = utils_data_to_text(data, len);
++            logger_log(raop->logger, LOGGER_DEBUG, "reverse request sent on socket %d:\n%s",
++                       socket_fd, request_str);
++            free(request_str);
++        }
++    }
++    free(data);
++}
+ 
+-    raop_conn_t *conn = (raop_conn_t *) conn_opaque;
+-    raop_t *raop = conn->raop;
+-    int datalen = 0;
+-    int requestlen = 0;
++static void reverse_done(raop_t *raop) {
++    raop->reverse_in_flight = false;
++    reverse_send_next(raop);
++}
+ 
+-    int socket_fd = httpd_get_connection_socket_by_type(raop->httpd, CONNECTION_TYPE_PTTH, 1);
+-    
+-    logger_log(raop->logger, LOGGER_DEBUG, "fcup_request send socket = %d", socket_fd);
+-    
+-    /* create xml plist request data */
+-    char *plist_xml = create_fcup_request(media_url, request_id, client_session_id, &datalen);
++static void reverse_reset(raop_t *raop) {
++    for (int i = 0; i < raop->reverse_queued; i++) {
++        free(raop->reverse_queue[i]);
++    }
++    raop->reverse_queued = 0;
++    raop->reverse_in_flight = false;
++}
+ 
+-    /* use http_response tools for creating the reverse http request */
++/* queues a POST /event carrying plist_xml, and sends it if nothing is unanswered */
++static void reverse_request(raop_t *raop, const char *client_session_id, const char *plist_xml, int datalen) {
+     http_response_t *request = http_response_create();
+     http_response_reverse_request_init(request, "POST", "/event", "HTTP/1.1");
+     http_response_add_header(request, "X-Apple-Session-ID", client_session_id);
+     http_response_add_header(request, "Content-Type", "text/x-apple-plist+xml");
+     http_response_finish(request, plist_xml, datalen);
+-
+-    free(plist_xml);
+-
+-    const char *http_request = http_response_get_data(request, &requestlen); 
+-    int send_len = send(socket_fd, http_request, requestlen, 0);
+-    if (send_len < 0) {
+-        int sock_err = SOCKET_GET_ERROR();
+-	logger_log(raop->logger, LOGGER_ERR, "fcup_request: send  error %d:%s\n",
+-		 sock_err, SOCKET_ERROR_STRING(sock_err));
+-	http_response_destroy(request);
+-        /* shut down connection? */
+-        return -1;
+-    }
+-
+-    if (logger_get_level(raop->logger) >= LOGGER_DEBUG) {
+-      char *request_str =  utils_data_to_text(http_request, requestlen);
+-        logger_log(raop->logger, LOGGER_DEBUG, "\n%s", request_str);
+-        free (request_str);
++    int len = 0;
++    const char *data = http_response_get_data(request, &len);
++    if (raop->reverse_queued == REVERSE_QUEUE_MAX) {
++        logger_log(raop->logger, LOGGER_ERR, "reverse request queue is full: request dropped");
++    } else {
++        char *copy = (char *) malloc(len);
++        if (!copy) {
++            printf("Memory allocation failed (reverse request)\n");
++            exit(1);
++        }
++        memcpy(copy, data, len);
++        raop->reverse_queue[raop->reverse_queued] = copy;
++        raop->reverse_queue_len[raop->reverse_queued] = len;
++        raop->reverse_queued++;
+     }
+     http_response_destroy(request);
+-    logger_log(raop->logger, LOGGER_DEBUG,"fcup_request: send sent Request of %d bytes from socket %d\n",
+-               send_len, socket_fd);
++    reverse_send_next(raop);
++}
++
++int fcup_request(void *conn_opaque, const char *media_url, const char *client_session_id, int request_id) {
++    raop_conn_t *conn = (raop_conn_t *) conn_opaque;
++    raop_t *raop = conn->raop;
++    int datalen = 0;
++    char *plist_xml = create_fcup_request(media_url, request_id, client_session_id, &datalen);
++    logger_log(raop->logger, LOGGER_DEBUG, "fcup_request %d: %s", request_id, media_url);
++    reverse_request(raop, client_session_id, plist_xml, datalen);
++    free(plist_xml);
+     return 0;
+ }
+--- a/lib/http_handlers.h	2026-12-01 01:37:53.005933700 +0000
++++ b/lib/http_handlers.h	2026-12-01 01:37:53.010915900 +0000
+@@ -106,6 +106,90 @@
+     free(hw_addr);
+ }    
+ 
++static int hls_play_item(raop_conn_t *conn, plist_t req_root_node, const char *apple_session_id);
++
++/* POST /event telling the client the state of an item started by playlistInsert.
++   "playing" carries the clock inside params: the client ignores it at the top level. */
++static void hls_send_video_event(raop_t *raop, const char *state, playback_info_t *info) {
++    plist_t root = plist_new_dict();
++    plist_dict_set_item(root, "category", plist_new_string("video"));
++    plist_dict_set_item(root, "sessionID", plist_new_uint((uint64_t) raop->event_session_id));
++    plist_dict_set_item(root, "state", plist_new_string(state));
++    plist_t params = plist_new_dict();
++    plist_dict_set_item(params, "uuid", plist_new_string(raop->event_uuid ? raop->event_uuid : ""));
++    if (info) {
++        double duration = info->duration;
++        double position = info->position < 0.0 ? 0.0 : (info->position > duration ? duration : info->position);
++        plist_dict_set_item(params, "duration", plist_new_real(duration));
++        plist_dict_set_item(params, "position", plist_new_real(position));
++        plist_dict_set_item(params, "rate", plist_new_real(1.0));
++        plist_dict_set_item(params, "readyToPlay", plist_new_bool(1));
++        plist_dict_set_item(params, "stallCount", plist_new_uint(0));
++        plist_dict_set_item(params, "playbackBufferEmpty", plist_new_bool(0));
++        plist_dict_set_item(params, "playbackBufferFull", plist_new_bool(1));
++        plist_dict_set_item(params, "playbackLikelyToKeepUp", plist_new_bool(1));
++        const char *ranges[] = { "loadedTimeRanges", "seekableTimeRanges" };
++        for (int i = 0; i < 2; i++) {
++            plist_t range = plist_new_dict();
++            plist_dict_set_item(range, "duration", plist_new_real(duration));
++            plist_dict_set_item(range, "start", plist_new_real(0.0));
++            plist_t array = plist_new_array();
++            plist_array_append_item(array, range);
++            plist_dict_set_item(params, ranges[i], array);
++        }
++    }
++    plist_dict_set_item(root, "params", params);
++    char *xml = NULL;
++    uint32_t len = 0;
++    plist_to_xml(root, &xml, &len);
++    plist_free(root);
++    logger_log(raop->logger, LOGGER_INFO, "video event: %s (sessionID %d)", state, raop->event_session_id);
++    reverse_request(raop, raop->event_apple_session_id ? raop->event_apple_session_id : "", xml, (int) len);
++    plist_mem_free(xml);
++}
++
++/* on each client /feedback (every 2 s): announce a pending state once it is true */
++static void hls_events_feedback(raop_t *raop) {
++    reverse_send_next(raop);   /* lets an unanswered request time out */
++    if (!raop->events_on || !raop->event_pending || raop->current_video < 0) {
++        return;
++    }
++    if (strcmp(raop->event_pending, "playing")) {
++        hls_send_video_event(raop, raop->event_pending, NULL);
++        raop->event_pending = NULL;
++        return;
++    }
++    playback_info_t info;
++    memset(&info, 0, sizeof(info));
++    raop->callbacks.on_video_acquire_playback_info(raop->callbacks.cls, &info);
++    /* the new player knows the duration once it has prerolled */
++    if (info.duration <= 0.0 || info.position < 0.0) {
++        return;
++    }
++    /* it starts by itself when buffered; if it has not after 6 s, start it */
++    if (info.rate <= 0.0f) {
++        if (raop->event_wait++ < 3) {
++            return;
++        }
++        raop->callbacks.on_video_rate(raop->callbacks.cls, 1.0f);
++    }
++    raop->event_wait = 0;
++    if (raop->event_loading) {
++        raop->event_loading = false;
++        /* a scrub that came after the player was built is applied now */
++        if (raop->event_seek >= 0.0f) {
++            float off = (float) info.position - raop->event_seek;
++            if (off > 3.0f || off < -3.0f) {
++                raop->callbacks.on_video_scrub(raop->callbacks.cls, raop->event_seek);
++                info.position = raop->event_seek;
++            }
++            raop->event_seek = -1.0f;
++        }
++    }
++    hls_send_video_event(raop, "playing", &info);
++    raop->event_pending = NULL;
++}
++
+ static void
+ http_handler_scrub(raop_conn_t *conn, http_request_t *request, http_response_t *response,
+                    char **response_data, int *response_datalen) {
+@@ -132,7 +216,21 @@
+         logger_log(raop->logger, LOGGER_INFO, "scrub ignored: no current video");
+         return;
+     }
++    if (raop->events_on && raop->event_loading) {
++        /* the inserted item is still loading: start it there, and leave the old player
++           alone (a seek on it is what hung) */
++        airplay_video_t *loading = hls_get_current_video(raop);
++        if (loading) {
++            set_start_position_seconds(loading, scrub_position);
++        }
++        raop->event_seek = scrub_position;
++        logger_log(raop->logger, LOGGER_INFO, "scrub to %f kept for the item being loaded", scrub_position);
++        return;
++    }
+     raop->callbacks.on_video_scrub(raop->callbacks.cls, scrub_position);
++    if (raop->events_on) {
++        raop->event_pending = "playing";
++    }
+ }
+ 
+ static void
+@@ -160,7 +258,13 @@
+         logger_log(raop->logger, LOGGER_INFO, "rate ignored: no current video");
+         return;
+     }
++    if (raop->events_on && raop->event_loading) {
++        return;   /* the inserted item starts by itself */
++    }
+     raop->callbacks.on_video_rate(raop->callbacks.cls, rate_value);
++    if (raop->events_on) {
++        raop->event_pending = rate_value > 0.0f ? "playing" : "paused";
++    }
+ }
+ 
+ static void
+@@ -395,6 +499,7 @@
+     int type_PTTH = httpd_count_connection_type(raop->httpd, CONNECTION_TYPE_PTTH);
+ 
+     if (type_PTTH == 1) {
++        reverse_reset(raop);
+         logger_log(raop->logger, LOGGER_DEBUG, "will use socket %d for %s connections", socket_fd, purpose);
+         http_response_init(response, "HTTP/1.1", 101, "Switching Protocols");
+         http_response_add_header(response, "Connection", "Upgrade");
+@@ -424,22 +529,11 @@
+     char *type = NULL;
+     bool logger_debug = (logger_get_level(raop->logger) >= LOGGER_DEBUG);
+ 
+-    /* fetched only after the locals above are initialized: post_action_error releases them */
+-    airplay_video = (airplay_video_t *) hls_get_current_video(raop);
+-    if (!airplay_video) {
+-        goto post_action_error;
+-    }
+-
++    const char *apple_session_id = NULL;
+     const char* session_id = http_request_get_header(request, "X-Apple-Session-ID");
+     if (!session_id) {
+         logger_log(raop->logger, LOGGER_ERR, "Play request had no X-Apple-Session-ID");
+         goto post_action_error;
+-    }    
+-    const char *apple_session_id = get_apple_session_id(airplay_video);
+-    if (strcmp(session_id, apple_session_id)){
+-        logger_log(raop->logger, LOGGER_ERR, "X-Apple-Session-ID has changed:\n  was:\"%s\"\n  now:\"%s\"",
+-                   apple_session_id, session_id);
+-        goto post_action_error;
+     }
+ 
+     /* verify that this request contains a binary plist*/
+@@ -478,6 +572,20 @@
+         goto post_action_error;
+     }
+     logger_log(raop->logger, LOGGER_DEBUG, "action type is %s", type);
++    /* playlistInsert (and playlistRemove) can follow a playlistRemove, which left no
++       current video: only the other actions are about the current one */
++    if (strcmp(type, "playlistInsert") && strcmp(type, "playlistRemove")) {
++        airplay_video = (airplay_video_t *) hls_get_current_video(raop);
++        if (!airplay_video) {
++            goto post_action_error;
++        }
++        apple_session_id = get_apple_session_id(airplay_video);
++        if (strcmp(session_id, apple_session_id)){
++            logger_log(raop->logger, LOGGER_ERR, "X-Apple-Session-ID has changed:\n  was:\"%s\"\n  now:\"%s\"",
++                       apple_session_id, session_id);
++            goto post_action_error;
++        }
++    }
+     /* check that plist structure is as expected*/
+     plist_t req_params_node = NULL;
+     if (PLIST_IS_DICT (req_root_node)) {
+@@ -496,8 +604,11 @@
+         plist_get_string_val(req_params_item_uuid_node, &remove_uuid);
+         assert(remove_uuid);
+         int id  =  get_playlist_by_uuid(raop, remove_uuid);
+-        if (id == raop->current_video) {
++        if (id >= 0 && id == raop->current_video) {
++            airplay_video = raop->airplay_video[id];
+             raop->current_video = -1;
++            raop->events_on = false;
++            raop->event_pending = NULL;
+             float position = raop->callbacks.on_video_playlist_remove(raop->callbacks.cls);
+             /* keep the playlist (until space is needed for another one) in case its playback_uuid is re-requested
+                the video will then be restarted at its previous position */
+@@ -508,29 +619,42 @@
+         plist_mem_free (remove_uuid);
+ 
+     } else if (!strcmp(type, "playlistInsert")) {
+-        logger_log(raop->logger, LOGGER_INFO, "action type playlistInsert (start playback)");
++        /* the YouTube app changes quality (and other apps change video) by removing the
++           current item and inserting the new one: start it as POST /play would, then tell
++           the client how it goes with video events (it waits for them, see #629) */
+         plist_t req_params_item_node = plist_dict_get_item(req_params_node, "item");
+         if (!req_params_item_node || !PLIST_IS_DICT (req_params_item_node)) {
+             goto post_action_error;
+         }
+-        plist_t req_params_item_uuid_node = plist_dict_get_item(req_params_item_node, "uuid");
+-        char* remove_uuid = NULL;
+-        plist_get_string_val(req_params_item_uuid_node, &remove_uuid);
+-        if (remove_uuid) {
+-            int id  =  get_playlist_by_uuid(raop, remove_uuid);
+-            if (id >= 0) {
+-                logger_log(raop->logger, LOGGER_INFO, "playlistInsert uuid %s is stored at airplay_video[%d]", remove_uuid, id);
+-            } else {
+-                logger_log(raop->logger, LOGGER_INFO, "playlistInsert uuid %s is not a stored playlist", remove_uuid);
+-            }
+-            plist_mem_free(remove_uuid);
++        if (logger_debug) {
+             char *plist_xml = NULL;
+             uint32_t plist_len = 0;
+             plist_to_xml(req_params_item_node, &plist_xml, &plist_len);
+-            printf("playlistInsert parameter item list is:\n%s", plist_xml);
++            logger_log(raop->logger, LOGGER_DEBUG, "playlistInsert item:\n%s", plist_xml);
+             plist_mem_free(plist_xml);
+         }
+-        logger_log(raop->logger, LOGGER_ERR, "FIXME: playlistInsert is not yet implemented");
++        char *item_uuid = NULL;
++        plist_t item_uuid_node = plist_dict_get_item(req_params_item_node, "uuid");
++        if (item_uuid_node) {
++            plist_get_string_val(item_uuid_node, &item_uuid);
++        }
++        logger_log(raop->logger, LOGGER_INFO, "action type playlistInsert: item %s", item_uuid ? item_uuid : "(no uuid)");
++        free(raop->event_uuid);
++        raop->event_uuid = item_uuid ? strdup(item_uuid) : NULL;
++        plist_mem_free(item_uuid);
++        free(raop->event_apple_session_id);
++        raop->event_apple_session_id = strdup(session_id);
++        raop->event_session_id = 2 * raop->event_items++ + 1;
++        raop->events_on = true;
++        raop->event_loading = true;
++        raop->event_wait = 0;
++        raop->event_seek = -1.0f;
++        hls_send_video_event(raop, "loading", NULL);
++        if (hls_play_item(conn, req_params_item_node, session_id) < 0) {
++            raop->events_on = false;
++            goto post_action_error;
++        }
++        raop->event_pending = "playing";
+ 
+     } else if (!strcmp(type, "unhandledURLResponse")) {   
+         /* handling type "unhandledURLResponse" */
+@@ -699,47 +823,20 @@
+    "start position in seconds".   Once this request is received by the Sever, the Server sends a POST /event
+    "FCUP Request" request to the Client on the reverse http channel, to request the HLS Master Playlist */
+ 
+-static void
+-http_handler_play(raop_conn_t *conn, http_request_t *request, http_response_t *response,
+-                      char **response_data, int *response_datalen) {
++/* starts the item described by a POST /play body, or by a playlistInsert item
++   (same keys); the caller keeps ownership of req_root_node */
++static int
++hls_play_item(raop_conn_t *conn, plist_t req_root_node, const char *apple_session_id) {
+     raop_t *raop = conn->raop;
+     char* playback_location = NULL;
+     char* client_proc_name = NULL;
+-    plist_t req_root_node = NULL;
+     float start_position_seconds = 0.0f;
+-    bool data_is_binary_plist = false;
+     char supported_hls_proc_names[] = "YouTube;";
+     airplay_video_t *airplay_video = NULL;
+-    
+-    logger_log(raop->logger, LOGGER_DEBUG, "http_handler_play");
+-
+-    const char* apple_session_id = http_request_get_header(request, "X-Apple-Session-ID");
+-    if (!apple_session_id) {
+-        logger_log(raop->logger, LOGGER_ERR, "Play request had no X-Apple-Session-ID");
+-        goto play_error;
+-    }
+-
+-    int request_datalen = -1;    
+-    const char *request_data = http_request_get_data(request, &request_datalen);
+-
+-    if (request_datalen > 0) {
+-        char *header_str = NULL;
+-        http_request_get_header_string(request, &header_str);
+-        logger_log(raop->logger, LOGGER_DEBUG, "request header:\n%s", header_str);
+-        data_is_binary_plist = (strstr(header_str, "x-apple-binary-plist") != NULL);
+-        free (header_str);
+-    }
+-
+-    if (!data_is_binary_plist) {
+-         logger_log(raop->logger, LOGGER_ERR, "Play request Content is not binary_plist (unsupported)");
+-         goto play_error;
+-    }
+-
+-    plist_from_bin(request_data, request_datalen, &req_root_node);
+ 
+     plist_t req_uuid_node = plist_dict_get_item(req_root_node, "uuid");
+     if (!req_uuid_node) {
+-       goto play_error;
++       goto item_error;
+     }
+     char* playback_uuid = NULL;
+     plist_get_string_val(req_uuid_node, &playback_uuid);
+@@ -767,12 +864,10 @@
+       //printf("====use EXISTING  airplay_video[%d] %p %s %s\n", id, raop->airplay_video[id], playback_uuid, get_playback_uuid(raop->airplay_video[id]));
+         plist_mem_free(playback_uuid);
+         playback_uuid = NULL;
+-        plist_free(req_root_node);
+-        req_root_node = NULL;
+         raop->current_video = id;
+         airplay_video = hls_get_current_video(raop);
+         if (!airplay_video) {
+-            goto play_error;
++            goto item_error;
+         }
+         set_apple_session_id(airplay_video, apple_session_id, strlen(apple_session_id));
+         float resume_pos = get_resume_position_seconds(airplay_video);
+@@ -781,7 +876,7 @@
+         raop->callbacks.on_video_play(raop->callbacks.cls,
+                                       get_playback_location(airplay_video),
+                                       resume_pos > start_pos ? resume_pos : start_pos);
+-        return;
++        return 0;
+     }
+     
+     /* initialize a new playlist (airplay_video structure) */
+@@ -818,7 +913,7 @@
+     airplay_video = hls_get_current_video(raop);
+     if (!airplay_video) {
+         plist_mem_free(playback_uuid);
+-        goto play_error;
++        goto item_error;
+     }
+     set_apple_session_id(airplay_video, apple_session_id, strlen(apple_session_id));
+     set_playback_uuid(airplay_video, playback_uuid, strlen(playback_uuid));
+@@ -846,7 +941,7 @@
+ 	   
+     plist_t req_content_location_node = plist_dict_get_item(req_root_node, "Content-Location");
+     if (!req_content_location_node) {
+-        goto play_error;
++        goto item_error;
+     } else {
+         plist_get_string_val(req_content_location_node, &playback_location);
+     }
+@@ -904,10 +999,57 @@
+         fcup_request((void *) conn, playback_location, apple_session_id, get_next_FCUP_RequestID(airplay_video));
+     } else {
+         logger_log(raop->logger, LOGGER_ERR, "Content-Location has unsupported form:\n%s\n", playback_location);
+-        goto play_error;
++        goto item_error;
+     }
+ 
+     plist_mem_free(playback_location);
++    return 0;
++
++ item_error:;
++    plist_mem_free(playback_location);
++    return -1;
++}
++
++static void
++http_handler_play(raop_conn_t *conn, http_request_t *request, http_response_t *response,
++                      char **response_data, int *response_datalen) {
++    raop_t *raop = conn->raop;
++    plist_t req_root_node = NULL;
++    bool data_is_binary_plist = false;
++    
++    logger_log(raop->logger, LOGGER_DEBUG, "http_handler_play");
++
++    const char* apple_session_id = http_request_get_header(request, "X-Apple-Session-ID");
++    if (!apple_session_id) {
++        logger_log(raop->logger, LOGGER_ERR, "Play request had no X-Apple-Session-ID");
++        goto play_error;
++    }
++
++    int request_datalen = -1;    
++    const char *request_data = http_request_get_data(request, &request_datalen);
++
++    if (request_datalen > 0) {
++        char *header_str = NULL;
++        http_request_get_header_string(request, &header_str);
++        logger_log(raop->logger, LOGGER_DEBUG, "request header:\n%s", header_str);
++        data_is_binary_plist = (strstr(header_str, "x-apple-binary-plist") != NULL);
++        free (header_str);
++    }
++
++    if (!data_is_binary_plist) {
++         logger_log(raop->logger, LOGGER_ERR, "Play request Content is not binary_plist (unsupported)");
++         goto play_error;
++    }
++
++    plist_from_bin(request_data, request_datalen, &req_root_node);
++
++    raop->event_session_id = 2 * raop->event_items++ + 1;
++    raop->events_on = false;
++    raop->event_loading = false;
++    raop->event_pending = NULL;
++    if (hls_play_item(conn, req_root_node, apple_session_id) < 0) {
++        goto play_error;
++    }
+ 
+     if (req_root_node) {
+         plist_free(req_root_node);
+@@ -915,7 +1057,6 @@
+     return;
+ 
+  play_error:;
+-    plist_mem_free(playback_location);
+     if (req_root_node) {
+         plist_free(req_root_node);
+     }
+--- a/lib/airplay_video.c	2026-12-01 01:37:53.008668900 +0000
++++ b/lib/airplay_video.c	2026-12-01 01:37:53.011954800 +0000
+@@ -1080,6 +1080,8 @@
+     }
+     filtered[0] = '\0';
+     char *out_p = filtered;
++    char *unfiltered = strdup(orig);   /* orig is cut into lines below */
++    int kept = 0;
+ 
+     char *current_line = orig;
+     char *next_line = NULL;
+@@ -1116,6 +1118,7 @@
+             if (keep_stream(saved_info, custom_profile_string, logger)) {
+                 out_p += sprintf(out_p, "%s\n%s\n", saved_info, current_line);
+                 next = true;
++                kept++;
+             }
+             have_saved_info = false;
+         } else {
+@@ -1130,6 +1133,14 @@
+         current_line = next_line;
+     }   
+     free (orig);
++    if (!kept && unfiltered) {
++        /* e.g. a quality picked in the app that only one excluded codec offers */
++        logger_log(logger, LOGGER_INFO, "no stream fits the custom profile: keeping them all");
++        free(filtered);
++        *master_playlist_ptr = unfiltered;
++        return true;
++    }
++    free(unfiltered);
+     *master_playlist_ptr = filtered;
+     return true;
+ }

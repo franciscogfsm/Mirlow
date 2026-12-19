@@ -1,0 +1,87 @@
+Mirlow Licence
+
+Copyright (c) 2026 Francisco Martins. All rights reserved.
+
+1. Ownership
+
+Mirlow, including its source code, object code, design, interface, text,
+graphics and documentation ("Mirlow"), is owned by Francisco Martins and
+protected by copyright law. Mirlow is licensed, not sold. Every right not
+expressly granted below is reserved.
+
+2. What you may do
+
+You may install and use Mirlow on your own devices, for personal or internal
+business use, if you obtained it from an official Mirlow source (the Mirlow
+website, its GitHub releases page or an official store listing) and, where
+Mirlow is paid for, you have paid for it.
+
+3. What you may not do
+
+Without prior written permission from the copyright holder, you may not, in
+whole or in part:
+
+  a. copy Mirlow, except for the installation and backups needed to use it;
+  b. modify, translate, adapt or create derivative works of Mirlow;
+  c. distribute, publish, sell, rent, lend, sublicense or otherwise make
+     Mirlow available to others, including as a hosted or online service;
+  d. decompile, disassemble or reverse engineer Mirlow;
+  e. reuse Mirlow's source code, or any part of it, in another product,
+     including to train or build machine-learning models;
+  f. remove or change any copyright, licence or trademark notice.
+
+These restrictions apply only as far as the law allows. Nothing in this
+licence takes away a right that applicable law gives you and that cannot be
+excluded by agreement, such as the rights in Articles 5 and 6 of Directive
+2009/24/EC on the legal protection of computer programs (making a backup
+copy, studying how the program works, and decompiling it where needed for
+interoperability).
+
+4. Source code that you can see
+
+Where Mirlow's source code is publicly visible, it is published for reference
+and transparency only. Being able to read it gives you no right to copy, use,
+modify or distribute it; sections 2 and 3 still apply.
+
+5. Earlier versions
+
+Mirlow versions up to and including 1.16.2 were published under the GNU
+General Public License, version 3 or later, and remain available under that
+licence. This licence applies to every later version.
+
+6. Third-party components
+
+This licence does not apply to the third-party components shipped with
+Mirlow. Each is distributed under its own licence, listed in
+THIRD-PARTY-NOTICES.md, and nothing in this licence limits the rights those
+licences give you. In particular:
+
+  - the AirPlay engine is a separate program licensed under the GNU General
+    Public License, version 3 or later;
+  - Mirlow loads libusb0.dll, licensed under the GNU Lesser General Public
+    License, version 2.1. You may modify that library, use Mirlow with your
+    modified version, and reverse engineer Mirlow as far as needed to debug
+    such modifications, for your own use, as that licence requires.
+
+7. Ending this licence
+
+This licence ends automatically if you break it. You must then stop using
+Mirlow and delete every copy of it.
+
+8. No warranty and limited liability
+
+Mirlow is provided "as is", without warranty of any kind, express or implied.
+To the fullest extent permitted by law, the copyright holder is not liable for
+any damages arising from the use of, or the inability to use, Mirlow. Nothing
+in this licence limits liability that cannot be limited by law, or the
+mandatory rights you have as a consumer.
+
+9. Trademarks
+
+"Mirlow" and the Mirlow logo are trademarks of Francisco Martins. This licence
+grants no right to use them.
+
+10. Law
+
+This licence is governed by the law of Portugal, without prejudice to the
+mandatory consumer protection rules of the country where you live.
