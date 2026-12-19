@@ -16,7 +16,8 @@ No app on the phone, no account, no cable.
 
 ### [Download for Windows](https://github.com/franciscogfsm/Mirlow/releases/latest/download/Mirlow-Setup-x64.exe)
 
-<sub>Windows 10 and 11, 64-bit · No account · No signup</sub>
+<sub>Windows 10 and 11, 64-bit · No account · No signup<br>
+Also for <a href="https://github.com/franciscogfsm/Mirlow/releases/latest/download/Mirlow-amd64.deb">Linux (.deb)</a> · <a href="https://mirlow.vercel.app">mirlow.vercel.app</a></sub>
 
 [Ask a question](https://github.com/franciscogfsm/Mirlow/discussions/categories/q-a) · [Suggest a feature](https://github.com/franciscogfsm/Mirlow/discussions/categories/ideas) · [Report a problem](https://github.com/franciscogfsm/Mirlow/issues/new/choose)
 
@@ -63,7 +64,7 @@ UxPlay tuned by hand gets the same speed, but its sound plays 76 ms before the p
 | **Capture** | Screenshots and recordings, with your microphone if you want. |
 | **Getting started** | Install, open, tap. Nothing to install on the phone. |
 | **Download** | About 15 MB for Windows 10 and 11 x64, engine included. A .deb for Linux amd64, about 21 MB. |
-| **Price** | Free. No account, no trial, no watermark. Mirlow Studio, an optional paid upgrade for creators, is coming later. |
+| **Price** | Free. No account, no trial, no watermark. Mirlow Studio, an optional paid upgrade for creators, is coming later: [join the waitlist](https://mirlow.vercel.app/studio/). |
 
 ## How it works
 
@@ -81,7 +82,7 @@ UxPlay tuned by hand gets the same speed, but its sound plays 76 ms before the p
 - **Full screen or mini window.** One key takes your phone edge to edge, another shrinks it to a small window that stays on top.
 - **Starts with Windows.** Mirlow can wait in the tray so your phone always finds your PC.
 - **Private by design.** Everything stays on your own network. No servers, no account, no tracking.
-- **Free, for real.** No trial, no watermark, no subscription. The code is here for anyone to read.
+- **Free, for real.** No trial, no watermark, no subscription.
 
 ## How it got 9× faster
 
@@ -123,7 +124,7 @@ The tuned rows are the fastest settings we could find for UxPlay on its own. The
 
 Every setup ran the same engine binary with different settings, so the settings are the only difference. iPhone 16 Pro Max (iOS AirPlay 960), Windows 11 PC with a 3440×1440 screen, both on the same Wi‑Fi, all tested on the same day. Your numbers will depend on your phone and your Wi‑Fi, but the gap between the setups should hold.
 
-**Try it yourself.** The script is in [`scripts/latency-lab`](https://github.com/franciscogfsm/Mirlow/blob/v1.16.2/scripts/latency-lab/lab.py). Run `python scripts/latency-lab/lab.py` on a Windows PC with Mirlow installed and follow what it prints. It measures picture delay (median, P95 and P99) and lip sync for each setup and saves every reading to `scripts/latency-lab/out/results.json`. The screen is read in software, so the monitor's own delay (the same for every setup) is not included.
+**Try it yourself.** [Download the test script](https://github.com/franciscogfsm/Mirlow/blob/v1.16.2/scripts/latency-lab/lab.py) and run `python lab.py` on a Windows PC with Mirlow installed and follow what it prints. It measures picture delay (median, P95 and P99) and lip sync for each setup and saves every reading to `out/results.json`. The screen is read in software, so the monitor's own delay (the same for every setup) is not included.
 
 ## Install
 

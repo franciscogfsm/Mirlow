@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="234" viewBox="0 0 820 234" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-label="Delay from iPhone screen to PC screen: UxPlay 254 ms, Mirlow 1.13 227 ms, Mirlow 1.14 28 ms">
+<line x1="190" y1="20" x2="190" y2="190.0" stroke="#d1d9e0" stroke-width="1"/>
+<text x="174" y="37.0" text-anchor="end" font-size="15" font-weight="500" fill="#1f2328">UxPlay</text>
+<text x="174" y="53.0" text-anchor="end" font-size="12" fill="#59636e">default settings</text>
+<path d="M190,26 H713.5384615384615 Q717.5384615384615,26 717.5384615384615,30 V48 Q717.5384615384615,52 713.5384615384615,52 H190 Z" fill="#6e7781"/>
+<text x="727.5384615384615" y="44.0" font-size="15" font-weight="500" fill="#1f2328">254 ms</text>
+<text x="174" y="102.0" text-anchor="end" font-size="15" font-weight="500" fill="#1f2328">Mirlow 1.13</text>
+<path d="M190,84 H657.4615384615386 Q661.4615384615386,84 661.4615384615386,88 V106 Q661.4615384615386,110 657.4615384615386,110 H190 Z" fill="#6e7781"/>
+<text x="671.4615384615386" y="102.0" font-size="15" font-weight="500" fill="#1f2328">227 ms</text>
+<text x="174" y="160.0" text-anchor="end" font-size="15" font-weight="700" fill="#1f2328">Mirlow 1.14</text>
+<path d="M190,142 H244.15384615384616 Q248.15384615384616,142 248.15384615384616,146 V164 Q248.15384615384616,168 244.15384615384616,168 H190 Z" fill="#1f2328"/>
+<text x="258.1538461538462" y="160.0" font-size="15" font-weight="700" fill="#1f2328">28 ms</text>
+<text x="190" y="226" font-size="12" fill="#59636e">Phone screen to PC screen, median of 300 readings. Shorter is faster.</text>
+</svg>
