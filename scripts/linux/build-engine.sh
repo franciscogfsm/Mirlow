@@ -3,8 +3,11 @@
 # apps/desktop/src-tauri/resources/engine. Unlike on Windows, GStreamer is not
 # bundled: the .deb depends on the system's (see tauri.linux.conf.json).
 #
+# libplist ships next to the engine: distributions carry different sonames of
+# it (Ubuntu 24.04 .so.4, openSUSE Tumbleweed .so.12), so one engine runs on all.
+#
 # Needs: build-essential cmake ninja-build pkg-config libssl-dev libplist-dev
-#        libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+#        libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev patchelf
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -30,8 +33,13 @@ cmake -S "$WORK/src" -B "$WORK/build" -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build "$WORK/build"
 
 rm -rf "$OUT"
-mkdir -p "$OUT/bin" "$OUT/licenses/uxplay"
+mkdir -p "$OUT/bin" "$OUT/lib" "$OUT/licenses/uxplay" "$OUT/licenses/libplist"
 install -m 755 -s "$WORK/build/uxplay" "$OUT/bin/mirlow-engine"
+PLIST="$(ldd "$OUT/bin/mirlow-engine" | awk '/libplist-2.0/ {print $3}')"
+[ -f "$PLIST" ] || { echo "libplist not found for the engine"; exit 1; }
+install -m 644 "$PLIST" "$OUT/lib/"
+patchelf --set-rpath '$ORIGIN/../lib' "$OUT/bin/mirlow-engine"
+cp /usr/share/doc/libplist-2.0-4/copyright "$OUT/licenses/libplist/copyright"
 cp "$SRC/LICENSE" "$OUT/licenses/uxplay/LICENSE"
 cp "$SRC/lib/llhttp/LICENSE-MIT" "$OUT/licenses/uxplay/llhttp-LICENSE-MIT"
 cp "$PATCHES"/*.patch "$OUT/licenses/uxplay/"
@@ -46,6 +54,11 @@ cp "$PATCHES"/*.patch "$OUT/licenses/uxplay/"
   echo "- Commit: \`$(cat "$REPO/engine/UXPLAY_COMMIT" | tr -d '\r')\`"
   echo "- Modifications: the patches in \`engine/patches/\` of the Mirlow repository"
   echo
-  echo "GStreamer, OpenSSL and libplist are the system's own, installed as dependencies of the package."
+  echo "## libplist (LGPL-2.1-or-later)"
+  echo
+  echo "- Upstream: https://github.com/libimobiledevice/libplist"
+  echo "- Ubuntu 24.04's unmodified \`$(basename "$PLIST")\`, in \`lib/\`, licence in \`licenses/libplist/\`"
+  echo
+  echo "GStreamer and OpenSSL are the system's own, installed as dependencies of the package."
 } > "$OUT/THIRD-PARTY-RUNTIME.md"
 echo "engine: $OUT/bin/mirlow-engine"

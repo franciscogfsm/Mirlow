@@ -4,7 +4,9 @@
 
 # Mirlow
 
-**Mirror your iPhone or Android phone to Windows in 28 ms. For free.**
+**Free screen mirroring for Windows and Linux. iPhone, iPad and Android, with sound.**
+
+28 ms from iPhone to PC, 9× faster than UxPlay as it comes. No watermark, no time limit, no ads, no account. Recording is included on Windows.
 
 Open Mirlow, tap Screen Mirroring on your iPhone or Smart View on your Android, and your screen is on your PC.<br>
 No app on the phone, no account, no cable.
@@ -17,7 +19,7 @@ No app on the phone, no account, no cable.
 ### [Download for Windows](https://github.com/franciscogfsm/Mirlow/releases/latest/download/Mirlow-Setup-x64.exe)
 
 <sub>Windows 10 and 11, 64-bit · No account · No signup<br>
-Also for <a href="https://github.com/franciscogfsm/Mirlow/releases/latest/download/Mirlow-amd64.deb">Linux (.deb)</a> · <a href="https://mirlow.vercel.app">mirlow.vercel.app</a></sub>
+Also for <a href="https://github.com/franciscogfsm/Mirlow/releases/latest/download/Mirlow-amd64.deb">Linux (.deb)</a> · <a href="https://github.com/franciscogfsm/Mirlow/releases/latest/download/Mirlow-x86_64.rpm">Linux (.rpm)</a> · <a href="https://mirlow.vercel.app">mirlow.vercel.app</a></sub>
 
 [Ask a question](https://github.com/franciscogfsm/Mirlow/discussions/categories/q-a) · [Suggest a feature](https://github.com/franciscogfsm/Mirlow/discussions/categories/ideas) · [Report a problem](https://github.com/franciscogfsm/Mirlow/issues/new/choose)
 
@@ -55,6 +57,7 @@ UxPlay tuned by hand gets the same speed, but its sound plays 76 ms before the p
 
 | | |
 | --- | --- |
+| **Price** | Free. No account, no trial, no watermark. Mirlow Studio, an optional paid upgrade with unlimited instant replay, a clip editor, vertical video, webcam, audio mixer, live streaming and several phones side by side, is coming later: [join the waitlist](https://mirlow.vercel.app/studio/). |
 | **Delay, phone to PC** | 28 ms. Fast enough to type and play on. |
 | **Sound against picture** | Within 10 ms. Lips and voices stay together. |
 | **Phones** | iPhone, iPad, Mac and Android, in one app. |
@@ -62,9 +65,9 @@ UxPlay tuned by hand gets the same speed, but its sound plays 76 ms before the p
 | **iPhone over USB** | A steadier picture than Wi‑Fi, after a one-time setup. |
 | **Control** | Your PC's mouse and keyboard on your phone, over Bluetooth. |
 | **Capture** | Screenshots and recordings, with your microphone if you want. |
+| **Design** | One black and white window, dark by default. Controls hide while you mirror. |
 | **Getting started** | Install, open, tap. Nothing to install on the phone. |
-| **Download** | About 15 MB for Windows 10 and 11 x64, engine included. A .deb for Linux amd64, about 21 MB. |
-| **Price** | Free. No account, no trial, no watermark. Mirlow Studio, an optional paid upgrade for creators, is coming later: [join the waitlist](https://mirlow.vercel.app/studio/). |
+| **Download** | About 15 MB for Windows 10 and 11 x64, engine included. A .deb or .rpm (openSUSE, Fedora) for Linux amd64, about 21 MB. |
 
 ## How it works
 

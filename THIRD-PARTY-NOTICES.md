@@ -29,7 +29,10 @@ applied. Those patches are the complete set of changes and are licensed, like
 UxPlay, under GPL-3.0-or-later. UxPlay incorporates earlier work, including
 RPiPlay, AirplayServer, shairplay and playfair (GPL-3.0 and LGPL-2.1), llhttp
 (MIT), and a minimal mDNS responder; see UxPlay's README and LICENSE. It uses
-the system's GStreamer.
+the system's GStreamer. Next to it, in `engine/lib/`, is the unmodified
+**libplist** shared library from Ubuntu 24.04 (LGPL-2.1-or-later,
+<https://github.com/libimobiledevice/libplist>), with its licence in
+`engine/licenses/libplist/`; it can be replaced with any compatible build.
 
 ## Android over Wi-Fi
 
