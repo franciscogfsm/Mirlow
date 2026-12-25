@@ -1,0 +1,403 @@
+{
+  "updated": "2026-12-25T17:51:41.420Z",
+  "stars": 21,
+  "forks": 0,
+  "downloads": 3927,
+  "releases": [
+    {
+      "version": "v1.17.4",
+      "published": "2026-12-24T01:16:35Z",
+      "downloads": 165
+    },
+    {
+      "version": "v1.17.3",
+      "published": "2026-12-21T00:45:04Z",
+      "downloads": 352
+    },
+    {
+      "version": "v1.17.2",
+      "published": "2026-12-20T03:10:42Z",
+      "downloads": 90
+    },
+    {
+      "version": "v1.17.1",
+      "published": "2026-12-19T22:52:13Z",
+      "downloads": 20
+    },
+    {
+      "version": "v1.17.0",
+      "published": "2026-12-18T17:36:39Z",
+      "downloads": 143
+    },
+    {
+      "version": "v1.16.2",
+      "published": "2026-12-14T22:46:28Z",
+      "downloads": 761
+    },
+    {
+      "version": "v1.16.1",
+      "published": "2026-12-13T21:59:44Z",
+      "downloads": 234
+    },
+    {
+      "version": "v1.16.0",
+      "published": "2026-12-13T21:30:38Z",
+      "downloads": 10
+    },
+    {
+      "version": "v1.15.1",
+      "published": "2026-12-09T17:40:31Z",
+      "downloads": 709
+    },
+    {
+      "version": "v1.15.0",
+      "published": "2026-12-01T02:14:46Z",
+      "downloads": 372
+    },
+    {
+      "version": "v1.14.0",
+      "published": "2026-11-29T19:38:49Z",
+      "downloads": 49
+    },
+    {
+      "version": "v1.13.0",
+      "published": "2026-11-29T17:29:38Z",
+      "downloads": 8
+    },
+    {
+      "version": "v1.12.1",
+      "published": "2026-11-21T14:57:11Z",
+      "downloads": 318
+    },
+    {
+      "version": "v1.12.0",
+      "published": "2026-11-19T13:00:36Z",
+      "downloads": 89
+    },
+    {
+      "version": "v1.11.1",
+      "published": "2026-11-15T21:29:54Z",
+      "downloads": 133
+    },
+    {
+      "version": "v1.11.0",
+      "published": "2026-11-10T16:57:54Z",
+      "downloads": 280
+    },
+    {
+      "version": "v1.10.0",
+      "published": "2026-11-09T16:18:39Z",
+      "downloads": 15
+    },
+    {
+      "version": "v1.9.1",
+      "published": "2026-11-06T14:19:20Z",
+      "downloads": 44
+    },
+    {
+      "version": "v1.9.0",
+      "published": "2026-10-18T23:31:21Z",
+      "downloads": 93
+    },
+    {
+      "version": "v1.8.0",
+      "published": "2026-10-18T23:21:02Z",
+      "downloads": 1
+    },
+    {
+      "version": "v1.7.0",
+      "published": "2026-10-18T22:17:44Z",
+      "downloads": 2
+    },
+    {
+      "version": "v1.6.0",
+      "published": "2026-10-17T15:17:03Z",
+      "downloads": 12
+    },
+    {
+      "version": "v1.5.1",
+      "published": "2026-10-14T15:30:39Z",
+      "downloads": 5
+    },
+    {
+      "version": "v1.5.0",
+      "published": "2026-10-14T15:25:28Z",
+      "downloads": 2
+    },
+    {
+      "version": "v1.4.0",
+      "published": "2026-10-14T14:58:05Z",
+      "downloads": 4
+    },
+    {
+      "version": "v1.3.0",
+      "published": "2026-10-14T14:33:47Z",
+      "downloads": 3
+    },
+    {
+      "version": "v1.1.0",
+      "published": "2026-10-13T17:10:20Z",
+      "downloads": 7
+    },
+    {
+      "version": "v1.0.0",
+      "published": "2026-10-13T16:35:00Z",
+      "downloads": 3
+    },
+    {
+      "version": "v0.3.0",
+      "published": "2026-10-13T16:07:52Z",
+      "downloads": 1
+    },
+    {
+      "version": "v0.2.0",
+      "published": "2026-10-13T15:08:25Z",
+      "downloads": 1
+    },
+    {
+      "version": "v0.1.0",
+      "published": "2026-10-13T14:50:55Z",
+      "downloads": 1
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-11-09",
+      "downloads": 178,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-10",
+      "downloads": 191,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-11",
+      "downloads": 237,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-12",
+      "downloads": 278,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-13",
+      "downloads": 328,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-14",
+      "downloads": 397,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-15",
+      "downloads": 471,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-16",
+      "downloads": 498,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-17",
+      "downloads": 525,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-18",
+      "downloads": 557,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-19",
+      "downloads": 629,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-20",
+      "downloads": 670,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-21",
+      "downloads": 693,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-22",
+      "downloads": 763,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-24",
+      "downloads": 834,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-25",
+      "downloads": 866,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-26",
+      "downloads": 922,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-27",
+      "downloads": 949,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-28",
+      "downloads": 986,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-29",
+      "downloads": 1017,
+      "stars": 4
+    },
+    {
+      "date": "2026-11-30",
+      "downloads": 1043,
+      "stars": 4
+    },
+    {
+      "date": "2026-12-03",
+      "downloads": 1155,
+      "stars": 4
+    },
+    {
+      "date": "2026-12-04",
+      "downloads": 1192,
+      "stars": 4
+    },
+    {
+      "date": "2026-12-05",
+      "downloads": 1247,
+      "stars": 4
+    },
+    {
+      "date": "2026-12-06",
+      "downloads": 1287,
+      "stars": 4
+    },
+    {
+      "date": "2026-12-07",
+      "downloads": 1361,
+      "stars": 5
+    },
+    {
+      "date": "2026-12-08",
+      "downloads": 1383,
+      "stars": 5
+    },
+    {
+      "date": "2026-12-10",
+      "downloads": 1508,
+      "stars": 6
+    },
+    {
+      "date": "2026-12-11",
+      "downloads": 1694,
+      "stars": 6
+    },
+    {
+      "date": "2026-12-15",
+      "downloads": 2539,
+      "stars": 8
+    },
+    {
+      "date": "2026-12-16",
+      "downloads": 2796,
+      "stars": 11
+    },
+    {
+      "date": "2026-12-17",
+      "downloads": 2961,
+      "stars": 12
+    },
+    {
+      "date": "2026-12-18",
+      "downloads": 3144,
+      "stars": 14
+    },
+    {
+      "date": "2026-12-19",
+      "downloads": 3284,
+      "stars": 14
+    },
+    {
+      "date": "2026-12-20",
+      "downloads": 3300,
+      "stars": 14
+    },
+    {
+      "date": "2026-12-25",
+      "downloads": 3927,
+      "stars": 21
+    }
+  ],
+  "ideas": {
+    "total": 2,
+    "items": [
+      {
+        "title": "Feature request USB WINDOWS + Clean Mirror",
+        "url": "https://github.com/franciscogfsm/Mirlow/discussions/4",
+        "created": "2026-12-10T21:49:48Z",
+        "author": "manbug10",
+        "comments": 2,
+        "votes": 2,
+        "answered": false
+      },
+      {
+        "title": "Feature Request: USB Connection for iOS devices",
+        "url": "https://github.com/franciscogfsm/Mirlow/discussions/3",
+        "created": "2026-12-02T12:37:20Z",
+        "author": "irfan-vora",
+        "comments": 1,
+        "votes": 2,
+        "answered": false
+      }
+    ]
+  },
+  "questions": {
+    "total": 2,
+    "items": [
+      {
+        "title": "Iphone 13 pro max",
+        "url": "https://github.com/franciscogfsm/Mirlow/discussions/6",
+        "created": "2026-12-20T04:04:54Z",
+        "author": "WeAsiL04",
+        "comments": 1,
+        "votes": 1,
+        "answered": false
+      },
+      {
+        "title": "help",
+        "url": "https://github.com/franciscogfsm/Mirlow/discussions/5",
+        "created": "2026-12-17T16:46:58Z",
+        "author": "birdsbirb",
+        "comments": 1,
+        "votes": 2,
+        "answered": true
+      }
+    ]
+  },
+  "issues": {
+    "total": 1,
+    "items": [
+      {
+        "title": "BSOD on One UI 9 with Smart View - KERNEL_SECURITY_CHECK_FAILURE",
+        "url": "https://github.com/franciscogfsm/Mirlow/issues/7",
+        "created": "2026-12-23T18:44:11Z",
+        "author": "Baldwindev",
+        "comments": 1
+      }
+    ]
+  }
+}
